@@ -17,3 +17,13 @@ Browser check on the local build: duplicating a $656 monthly bill showed $1,312.
 3. Stage related files with git add. Review git diff --cached --stat and git diff --cached --check.
 4. Use git commit with a concise subject and paragraphs explaining the problem, impact, changes and verification.
 5. Push with git push origin main and compare git rev-parse HEAD with git ls-remote origin refs/heads/main.
+
+## 15 December • Comparing qualified plans
+The old calculation used only the selected model. Task and quality had no effect. A cheap model can fail a difficult task, so each model now has a documented screening grade for each task. Check MODEL_TIERS.md for evidence and uncertainty.
+
+1. Validate the workload and determine the minimum grade. Preserve the DeepSeek time band.
+2. Price each model for the whole workload, filter by grade and rank the best three by net monthly spend.
+3. For non-frontier workloads with a qualifying current model, simulate the easy share on a basic model. Calculate batching and caching separately for each destination.
+4. Compare retaining the model, switching and splitting. Never add savings from two competing strategies. Show additional cost when quality requires a more expensive model.
+
+Testing exposed a mistaken assumption that routing 95% off Astra would always win. The remaining 5% was too expensive. Kept that switch case and verified a routing win with Mistral Small 4. All 25 tests and the production build passed.

@@ -55,3 +55,78 @@ test("all estimates reconcile", () => {
     );
   }
 });
+
+import { recommend, report } from "./src/recommend.ts";
+import { tasks, qualities } from "./src/catalog.ts";
+import { profile } from "./src/tiers.ts";
+const premium = { ...example, model: "GPT-6.3 Astra", easy: 40 };
+test("all model and task pairs have evidence", () => {
+  for (const m of catalog)
+    for (const t of tasks)
+      assert.ok(profile(m.name, t).url.startsWith("https://"));
+});
+test("task changes eligibility", () =>
+  assert.ok(
+    profile("GPT-6 Luna", tasks[1]).level >
+      profile("GPT-6 Luna", tasks[3]).level,
+  ));
+test("frontier excludes cheap routes", () => {
+  const r = recommend({ ...premium, quality: qualities[0] });
+  assert.equal(r.route, undefined);
+  assert.equal(r.options.length, 3);
+  assert.ok(r.options.every((o) => o.level === 3));
+});
+test("explicit upgrade reports extra spend", () =>
+  assert.ok(recommend({ ...example, quality: qualities[0] }).best.saved < 0));
+test("split uses separate destination costs", () => {
+  const r = recommend(premium);
+  assert.equal(
+    r.route.monthly,
+    total([
+      { ...premium, requests: 1200000 },
+      { ...premium, model: r.route.model, requests: 800000 },
+    ]).monthly,
+  );
+});
+test("zero easy disables routes", () =>
+  assert.equal(recommend({ ...premium, easy: 0 }).route, undefined));
+test("reject corrupt shares", () =>
+  assert.throws(() => recommend({ ...premium, easy: 120 })));
+test("routing can beat replacement", () =>
+  assert.equal(
+    recommend({ ...premium, model: "Mistral Small 4", easy: 40 }).best.kind,
+    "route",
+  ));
+test("mixed totals reconcile across tasks and floors", () => {
+  for (const task of tasks)
+    for (const quality of qualities) {
+      const r = report(
+        catalog.map((m) => ({
+          ...premium,
+          model: m.name,
+          task,
+          quality,
+          committed: true,
+          prefix: 50,
+        })),
+      );
+      assert.ok(
+        Math.abs(
+          r.current -
+            r.monthly -
+            r.switching -
+            r.routing -
+            r.caching -
+            r.batching -
+            r.commitment,
+        ) < 1e-6,
+      );
+      for (const row of r.rows) {
+        assert.equal(row.options.length, 3);
+        assert.ok(row.options.every((x) => x.level >= row.floor));
+      }
+    }
+});
+
+test("expensive retained traffic favors a full switch", () =>
+  assert.equal(recommend({ ...premium, easy: 95 }).best.kind, "switch"));

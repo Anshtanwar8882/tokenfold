@@ -374,3 +374,49 @@ footer a {
     transition: none;
   }
 }
+.plans {
+  margin-top: 36px;
+}
+.plan {
+  margin-top: 18px;
+}
+.plan .row {
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.plan b,
+.options strong {
+  color: var(--accent);
+}
+.options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.options > div {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+.options > div:first-child {
+  background: var(--tint);
+}
+.options h3 {
+  margin: 12px 0 6px;
+}
+.options p {
+  flex: 1;
+}
+.options a {
+  margin-top: 10px;
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .options {
+    grid-template-columns: 1fr;
+  }
+}

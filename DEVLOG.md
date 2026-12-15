@@ -27,3 +27,10 @@ The old calculation used only the selected model. Task and quality had no effect
 4. Compare retaining the model, switching and splitting. Never add savings from two competing strategies. Show additional cost when quality requires a more expensive model.
 
 Testing exposed a mistaken assumption that routing 95% off Astra would always win. The remaining 5% was too expensive. Kept that switch case and verified a routing win with Mistral Small 4. All 25 tests and the production build passed.
+
+## 15 December • Making the recommendation auditable
+A combined savings figure could hide a costly upgrade. Added three evidence-linked cards per workload, a current-model alternative with the same discounts and a configurable easy share. The summary separates routing from full model changes and labels additional spend explicitly.
+
+Local browser check with a $656 baseline and the optional discount enabled. Frontier showed $7,104 monthly, cheapest showed $296.96 and restoring standard showed $629.76. Keeping the original Basic model with discounts would cost $419.84 but miss the estimated Standard grade. These are illustrative estimates, not measured model performance.
+
+Git steps for both changes used git add on related files, git diff --cached --stat and --check, then git commit with separate subject, rationale, implementation and verification paragraphs. Publish with git push origin main and compare git rev-parse HEAD against git ls-remote origin refs/heads/main.

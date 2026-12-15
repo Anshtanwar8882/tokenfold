@@ -20,7 +20,9 @@ import {
   tasks,
   sources,
 } from "./catalog";
-import { example, total, estimate, type Workload } from "./engine";
+import { example, estimate } from "./engine";
+import { report, type Scenario as Workload } from "./recommend";
+import { labels } from "./tiers";
 import "./style.css";
 
 const usd = new Intl.NumberFormat("en-US", {
@@ -42,7 +44,7 @@ function restore(): Workload[] {
   try {
     const data = JSON.parse(localStorage.getItem(key) || "null");
     if (Array.isArray(data) && data.length) {
-      total(data);
+      report(data);
       return data;
     }
     const old = JSON.parse(localStorage.getItem("tokenfold:v1") || "null");
@@ -68,7 +70,8 @@ function App() {
   }, [lines]);
   const w = lines[index],
     m = lookup(w.model),
-    s = total(lines);
+    s = report(lines),
+    active = s.rows[index];
   const pct = (amount: number) => (s.current ? (amount / s.current) * 100 : 0);
   const update = (patch: Partial<Workload>) =>
     setLines(lines.map((l, i) => (i === index ? { ...l, ...patch } : l)));
@@ -133,6 +136,8 @@ function App() {
     );
   }
   const bars: [string, number, string][] = [
+    ["Model change", s.switching, "#f5b37d"],
+    ["Routing", s.routing, "#88bfff"],
     ["Batch processing", s.batching, "#bdf779"],
     ["Prompt caching", s.caching, "#69dacc"],
     ["Commitment", s.commitment, "#c2b2ff"],
@@ -168,7 +173,8 @@ function App() {
             Spend less on <span>every token.</span>
           </h1>
           <p>
-            Estimate your API bill and see what batching and caching could save.
+            Compare models for your task and see when splitting traffic pays
+            off.
           </p>
         </section>
         <article>
@@ -209,7 +215,9 @@ function App() {
                   .map((r) => r.name),
                 (model) => update({ model }),
               )}
-              {menu("Task type", w.task, tasks, (task) => update({ task }))}
+              {menu("Task type", w.task, tasks, (task) =>
+                update({ task, easy: undefined }),
+              )}
               {menu("Quality requirement", w.quality, qualities, (quality) =>
                 update({ quality }),
               )}
@@ -222,7 +230,27 @@ function App() {
             <p>Average tokens per request, up to 100k each.</p>
             {slider("prefix", "Repeated input prefix")}
             {slider("batch", "Requests that can wait 24 hours")}
-            {!m.batch && <p>Batch discount excluded. No verified rate here.</p>}
+            {active.floor !== 3 && (
+              <label className="slider">
+                <span className="row">
+                  Easy requests for routing <b>{active.easy}%</b>
+                </span>
+                <input
+                  type="range"
+                  max="99"
+                  value={active.easy}
+                  onChange={(e) => update({ easy: +e.target.value })}
+                />
+                <p>
+                  {w.easy === undefined ? "Task estimate. " : ""}Only include
+                  requests you can identify before dispatch. Set to zero to
+                  disable.
+                </p>
+              </label>
+            )}
+            {!m.batch && (
+              <p>No verified batch discount for the current model.</p>
+            )}
             {m.hit === null && <p>Cache credit excluded for this model.</p>}
             {m.provider === "DeepSeek" && (
               <p>
@@ -259,11 +287,16 @@ function App() {
           <div className="summary">
             <div className="panel dark" aria-live="polite">
               <div className="row">
-                <small>ANNUAL SAVINGS</small>
+                <small>
+                  {s.saved < 0 ? "EXTRA ANNUAL COST" : "ANNUAL SAVINGS"}
+                </small>
                 <ChartNoAxesCombined />
               </div>
-              <div className="total">{money(s.annual)}</div>
-              <em>↓ {pct(s.saved).toFixed(1)}% lower spend</em>
+              <div className="total">{money(Math.abs(s.annual))}</div>
+              <em>
+                {s.saved < 0 ? "↑" : "↓"} {Math.abs(pct(s.saved)).toFixed(1)}%{" "}
+                {s.saved < 0 ? "higher" : "lower"} spend
+              </em>
               <div className="compare">
                 <div>
                   Current / mo<strong>{money(s.current)}</strong>
@@ -276,7 +309,21 @@ function App() {
                 {bars.map(([label, v, color]) => (
                   <div
                     key={label}
-                    style={{ width: pct(v) + "%", background: color }}
+                    style={{
+                      width:
+                        (Math.max(0, v) /
+                          Math.max(
+                            1,
+                            bars.reduce(
+                              (n, [, val]) => n + Math.max(0, val),
+                              0,
+                            ),
+                            s.current,
+                          )) *
+                          100 +
+                        "%",
+                      background: color,
+                    }}
                   />
                 ))}
               </div>
@@ -290,7 +337,8 @@ function App() {
                 </div>
               ))}
               <div className="row final">
-                Monthly savings<strong>{money(s.saved)}</strong>
+                {s.saved < 0 ? "Extra monthly cost" : "Monthly savings"}
+                <strong>{money(Math.abs(s.saved))}</strong>
               </div>
             </div>
             <div className="panel list">
@@ -300,17 +348,98 @@ function App() {
                   <span>
                     {i + 1} · {l.model}
                   </span>
-                  {money(estimate(l).monthly)}
+                  {money(s.rows[i].best.monthly)}
                 </button>
               ))}
               <p>
-                {s.saved < 50
-                  ? "Little room to save here. Check the effort before changing your setup."
-                  : "Same models, adjusted pricing. Validate cache hits on real traffic."}
+                {s.saved < 0
+                  ? "The selected quality floor requires a more expensive setup."
+                  : s.saved < 50
+                    ? "Little room to save here. Check the effort before changing your setup."
+                    : "Validate quality and cache hits on a sample before migrating."}
               </p>
             </div>
           </div>
         </article>
+        <div className="plans">
+          <h2>Recommendations by workload</h2>
+          <p>
+            Estimated monthly costs after discounts. Grades reflect provider
+            documentation and judgment. Test on your own examples.
+          </p>
+          {s.rows.map(
+            ({ best, route, options, count, current, floor, base }, i) => {
+              const line = lines[i];
+              const reason =
+                current.level < floor
+                  ? "Your current model falls below the requested grade."
+                  : best.kind === "route"
+                    ? "The split costs less than any qualifying full switch."
+                    : best.kind === "keep"
+                      ? "No qualifying alternative costs less after discounts."
+                      : "This model meets your grade at the lowest estimated cost.";
+              return (
+                <div key={i} className="panel plan">
+                  <small>
+                    {i + 1} / {line.task.toUpperCase()} · {labels[floor]} OR
+                    BETTER
+                  </small>
+                  <div className="row">
+                    <h2>
+                      {best.kind === "route"
+                        ? "Route easy requests to "
+                        : best.kind === "keep"
+                          ? "Keep "
+                          : "Switch to "}
+                      {best.model}
+                    </h2>
+                    <b>
+                      {best.saved < 0 ? "Extra cost " : "Save "}
+                      {money(Math.abs(best.saved))} / mo
+                    </b>
+                  </div>
+                  <p>
+                    {line.model} ({current.label}) · {money(best.current)} →{" "}
+                    {money(best.monthly)}. {reason}
+                  </p>
+                  <div className="options">
+                    {options.map((o) => (
+                      <div key={o.model}>
+                        <small>
+                          {o.label} · {o.provider}
+                        </small>
+                        <h3>{o.model}</h3>
+                        <strong>{money(o.cost.monthly)} / mo</strong>
+                        <p>{o.note}</p>
+                        <a href={o.url} target="_blank" rel="noreferrer">
+                          Evidence <ArrowUpRight />
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                  <p>
+                    Keeping {line.model} with discounts costs{" "}
+                    {money(base.monthly)}.{" "}
+                    {route ? (
+                      <>
+                        {count.toLocaleString("en-US")} easy requests on{" "}
+                        {route.model} and{" "}
+                        {(line.requests - count).toLocaleString("en-US")} on{" "}
+                        {line.model} would cost {money(route.monthly)}.
+                      </>
+                    ) : floor === 3 ? (
+                      "Frontier quality rules out basic routes."
+                    ) : current.level < floor ? (
+                      "Routing would retain a model below your grade."
+                    ) : (
+                      "No cheaper basic route for this split."
+                    )}
+                  </p>
+                </div>
+              );
+            },
+          )}
+        </div>
         <footer>
           <div id="method">
             <h2>How it works</h2>
@@ -322,8 +451,11 @@ function App() {
               The optional discount applies last.
             </p>
             <p>
-              Task and quality are saved for future model comparisons. They do
-              not affect these estimates. Excludes tools, storage and taxes.
+              Rank three full-workload options by net cost. For easy requests
+              only, compare a basic model with the rest on the original model.
+              Defaults assume tagging is easier to separate than multi-step
+              work. A negative model change means added cost. Excludes router
+              fees, retries, tools, storage and taxes.
             </p>
           </div>
           <div id="rates">

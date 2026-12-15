@@ -1,58 +1,350 @@
-import {useState,useEffect} from 'react'
-import {createRoot} from 'react-dom/client'
-import {Layers, RotateCcw, ArrowUpRight, Clock3} from 'lucide-react'
-import {example,estimate} from './engine'
-import './style.css'
+import { useState, useEffect } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  ArrowUpRight,
+  Plus,
+  Trash2,
+  RotateCcw,
+  Moon,
+  Sun,
+  ChartNoAxesCombined,
+  SlidersHorizontal,
+  Copy,
+  Check,
+} from "lucide-react";
+import {
+  catalog,
+  providers,
+  lookup,
+  qualities,
+  tasks,
+  sources,
+} from "./catalog";
+import { example, total, estimate, type Workload } from "./engine";
+import "./style.css";
 
-const usd = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'})
-const money = (n:number)=>usd.format(n)
-const key='tokenfold:v1'
-function restore(){
- try {
-  const data=JSON.parse(localStorage.getItem(key) || 'null')
-  estimate(data)
-  return data as typeof example
- } catch {return example}
+const usd = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
+const money = (n: number) => usd.format(n);
+const demo = {
+  ...example,
+  model: "Claude Sonnet 5.5",
+  requests: 120000,
+  input: 8000,
+  output: 600,
+  prefix: 60,
+  batch: 30,
+};
+const key = "tokenfold:v2";
+function restore(): Workload[] {
+  try {
+    const data = JSON.parse(localStorage.getItem(key) || "null");
+    if (Array.isArray(data) && data.length) {
+      total(data);
+      return data;
+    }
+    const old = JSON.parse(localStorage.getItem("tokenfold:v1") || "null");
+    if (old) {
+      const migrated = { ...example, ...old };
+      estimate(migrated);
+      return [migrated];
+    }
+  } catch {}
+  return [demo];
 }
-function App(){
- const [work,set]=useState(restore)
- useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(work))}catch{/* storage disabled */}},[work])
- const result=estimate(work)
- const share=result.current?result.saved/result.current:0
- function field(name:'requests'|'input'|'output',label:string){
-  return <label>{label}<input type="number" min="0" max="1000000000000" value={work[name]||''} placeholder="0" onChange={e=>{
-   const n=Number(e.target.value)
-   if(Number.isSafeInteger(n)&&n>=0&&n<=1e12)set({...work,[name]:n})
-  }}/></label>
- }
- return <main>
- <header><strong><Layers size={28}/>Tokenfold</strong><a href="https://aistudio.google.com/docs/pricing#gemini-2.5-flash-lite">Google pricing <ArrowUpRight size={16}/></a></header>
- <section><small>01 / TEXT API CALCULATOR</small>
- <h1>What could you save?</h1>
- <p>See how moving flexible requests into batches changes your monthly bill.</p></section>
- <article>
- <div className="panel">
- <div className="row"><h2>Your workload</h2><button onClick={()=>set(example)}><RotateCcw size={14}/> Reset example</button></div>
- <div className="model"><b>✦</b> Gemini 2.5 Flash-Lite</div>
- {field('requests','Monthly requests')}
- <div className="pair">{field('input','Input tokens / request')}{field('output','Output tokens / request')}</div>
- <label><span className="row"><span><Clock3 size={16}/> Can wait up to 24 hours</span><strong>{work.batch}%</strong></span>
- <input type="range" value={work.batch} onChange={e=>set({...work,batch:+e.target.value})}/></label>
- <label className="check"><input type="checkbox" checked={work.committed} onChange={e=>set({...work,committed:e.target.checked})}/>Model a 20% Meterline discount</label>
- <p>Hypothetical discount on the bill after batching.</p>
- </div>
- <div className="panel dark" aria-live="polite">
- <small>ESTIMATED ANNUAL SAVINGS</small>
- <div className="total">{money(result.annual)}</div>
- <em>{(share*100).toFixed(1)}% lower spend</em>
- <div className="bar"><div style={{width:(1-share)*100+'%'}}/></div>
- <div className="row">Current monthly bill<strong>{money(result.current)}</strong></div>
- <div className="row">Batch savings<strong>{money(result.batching)}</strong></div>
- <div className="row">Commitment savings<strong>{money(result.commitment)}</strong></div>
- <div className="row final">New monthly bill<strong>{money(result.monthly)}</strong></div>
- <p>{result.saved<50?'Limited savings at this volume. Check whether changing your workflow is worth the effort.':'Batch only work that can wait, such as overnight tagging or offline summaries.'}</p>
- </div></article>
- <footer>Paid text tokens · USD per million · Standard $0.10 in / $0.40 out · Batch $0.05 in / $0.20 out</footer>
- </main>
+function App() {
+  const [lines, setLines] = useState(restore);
+  const [index, select] = useState(0);
+  const [dark, toggle] = useState(false);
+  const [persist, setPersist] = useState(true);
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(lines));
+    } catch {
+      setPersist(false);
+    }
+  }, [lines]);
+  const w = lines[index],
+    m = lookup(w.model),
+    s = total(lines);
+  const pct = (amount: number) => (s.current ? (amount / s.current) * 100 : 0);
+  const update = (patch: Partial<Workload>) =>
+    setLines(lines.map((l, i) => (i === index ? { ...l, ...patch } : l)));
+  function add(line: Workload) {
+    setLines([...lines, line]);
+    select(lines.length);
+  }
+  function remove() {
+    setLines(lines.filter((_, i) => i !== index));
+    select(Math.max(index - 1, 0));
+  }
+  function field(name: "input" | "output" | "requests", title: string) {
+    const max = name === "requests" ? 1e12 : 100000;
+    return (
+      <label>
+        {title}
+        <input
+          type="number"
+          min="0"
+          max={max}
+          value={w[name] || ""}
+          placeholder="0"
+          onChange={(e) => {
+            const n = Number(e.target.value);
+            if (Number.isSafeInteger(n) && n >= 0 && n <= max)
+              update({ [name]: n });
+          }}
+        />
+      </label>
+    );
+  }
+  function menu(
+    title: string,
+    value: string,
+    choices: string[],
+    change: (str: string) => void,
+  ) {
+    return (
+      <label>
+        {title}
+        <select value={value} onChange={(e) => change(e.target.value)}>
+          {choices.map((c) => (
+            <option key={c}>{c}</option>
+          ))}
+        </select>
+      </label>
+    );
+  }
+  function slider(name: "batch" | "prefix", title: string) {
+    return (
+      <label className="slider">
+        <span className="row">
+          {title}
+          <b>{w[name]}%</b>
+        </span>
+        <input
+          type="range"
+          value={w[name]}
+          onChange={(e) => update({ [name]: +e.target.value })}
+        />
+      </label>
+    );
+  }
+  const bars: [string, number, string][] = [
+    ["Batch processing", s.batching, "#bdf779"],
+    ["Prompt caching", s.caching, "#69dacc"],
+    ["Commitment", s.commitment, "#c2b2ff"],
+  ];
+  return (
+    <div className={dark ? "site night" : "site"}>
+      <main>
+        <header>
+          <strong className="brand">
+            <svg viewBox="0 0 40 40" width="38" aria-hidden="true">
+              <path fill="currentColor" d="M1 4h38l-7 10H20L8 32V14H1z" />
+              <path fill="#27b68a" d="M12 36l13-19h12L24 36z" />
+            </svg>
+            Tokenfold
+          </strong>
+          <nav>
+            <a href="#method">How it works</a>
+            <a href="#rates">Pricing sources</a>
+            <button
+              title="Toggle theme"
+              aria-label="Toggle theme"
+              onClick={() => toggle(!dark)}
+            >
+              {dark ? <Sun /> : <Moon />}
+            </button>
+          </nav>
+        </header>
+        <section>
+          <small>
+            <i /> LLM COST OPTIMIZER
+          </small>
+          <h1>
+            Spend less on <span>every token.</span>
+          </h1>
+          <p>
+            Estimate your API bill and see what batching and caching could save.
+          </p>
+        </section>
+        <article>
+          <div className="editor panel">
+            <div className="row">
+              <h2>
+                <SlidersHorizontal /> Workloads
+              </h2>
+              <button
+                className="add"
+                onClick={() =>
+                  add({ ...demo, requests: 0, prefix: 0, batch: 0 })
+                }
+              >
+                <Plus /> Add workload
+              </button>
+            </div>
+            <div className="tabs">
+              {lines.map((l, i) => (
+                <button
+                  key={i}
+                  aria-pressed={i === index}
+                  onClick={() => select(i)}
+                >
+                  {i + 1} · {l.task}
+                </button>
+              ))}
+            </div>
+            <div className="pair">
+              {menu("Provider", m.provider, providers, (p) =>
+                update({ model: catalog.find((r) => r.provider === p)!.name }),
+              )}
+              {menu(
+                "Model",
+                w.model,
+                catalog
+                  .filter((r) => r.provider === m.provider)
+                  .map((r) => r.name),
+                (model) => update({ model }),
+              )}
+              {menu("Task type", w.task, tasks, (task) => update({ task }))}
+              {menu("Quality requirement", w.quality, qualities, (quality) =>
+                update({ quality }),
+              )}
+            </div>
+            <div className="trio">
+              {field("requests", "Requests / mo")}
+              {field("input", "Input tokens")}
+              {field("output", "Output tokens")}
+            </div>
+            <p>Average tokens per request, up to 100k each.</p>
+            {slider("prefix", "Repeated input prefix")}
+            {slider("batch", "Requests that can wait 24 hours")}
+            {!m.batch && <p>Batch discount excluded. No verified rate here.</p>}
+            {m.hit === null && <p>Cache credit excluded for this model.</p>}
+            {m.provider === "DeepSeek" && (
+              <p>
+                Peak hours are 01:00–04:00 and 06:00–10:00 UTC on weekdays
+                excluding Chinese holidays. Split mixed traffic into two
+                workloads.
+              </p>
+            )}
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={w.committed}
+                onChange={(e) => update({ committed: e.target.checked })}
+              />
+              Apply Meterline’s hypothetical 20% discount
+            </label>
+            <div className="row actions">
+              <button onClick={() => add({ ...w })}>
+                <Copy /> Duplicate
+              </button>
+              {lines.length > 1 && (
+                <button onClick={remove}>
+                  <Trash2 /> Remove
+                </button>
+              )}
+              <button onClick={() => update(demo)}>
+                <RotateCcw /> Load example
+              </button>
+            </div>
+            {!persist && (
+              <p>Browser storage unavailable. Changes last until reload.</p>
+            )}
+          </div>
+          <div className="summary">
+            <div className="panel dark" aria-live="polite">
+              <div className="row">
+                <small>ANNUAL SAVINGS</small>
+                <ChartNoAxesCombined />
+              </div>
+              <div className="total">{money(s.annual)}</div>
+              <em>↓ {pct(s.saved).toFixed(1)}% lower spend</em>
+              <div className="compare">
+                <div>
+                  Current / mo<strong>{money(s.current)}</strong>
+                </div>
+                <div>
+                  Optimized / mo<strong>{money(s.monthly)}</strong>
+                </div>
+              </div>
+              <div className="bar">
+                {bars.map(([label, v, color]) => (
+                  <div
+                    key={label}
+                    style={{ width: pct(v) + "%", background: color }}
+                  />
+                ))}
+              </div>
+              {bars.map(([label, v, color]) => (
+                <div className="row item" key={label}>
+                  <span>
+                    <i style={{ background: color }} />
+                    {label}
+                  </span>
+                  {money(v)}
+                </div>
+              ))}
+              <div className="row final">
+                Monthly savings<strong>{money(s.saved)}</strong>
+              </div>
+            </div>
+            <div className="panel list">
+              <h2>Monthly breakdown</h2>
+              {lines.map((l, i) => (
+                <button key={i} className="row" onClick={() => select(i)}>
+                  <span>
+                    {i + 1} · {l.model}
+                  </span>
+                  {money(estimate(l).monthly)}
+                </button>
+              ))}
+              <p>
+                {s.saved < 50
+                  ? "Little room to save here. Check the effort before changing your setup."
+                  : "Same models, adjusted pricing. Validate cache hits on real traffic."}
+              </p>
+            </div>
+          </div>
+        </article>
+        <footer>
+          <div id="method">
+            <h2>How it works</h2>
+            <p>
+              Start with uncached paid text tokens. Eligible deferred requests
+              cost half price. For the rest, assume one cache write per ten
+              requests and hits on the remaining repeated tokens. Only enable
+              the prefix for eligible prompts reused within the cache window.
+              The optional discount applies last.
+            </p>
+            <p>
+              Task and quality are saved for future model comparisons. They do
+              not affect these estimates. Excludes tools, storage and taxes.
+            </p>
+          </div>
+          <div id="rates">
+            <h2>Pricing sources</h2>
+            <p>USD per million text tokens · 15 Dec 2026</p>
+            <p>
+              {m.name} · ${m.input} in / ${m.output} out
+            </p>
+            {providers.map((p) => (
+              <a key={p} href={sources[p]} target="_blank" rel="noreferrer">
+                {p}
+                <ArrowUpRight />
+              </a>
+            ))}
+            <p>
+              <Check /> No account required. Inputs stay on this device.
+            </p>
+          </div>
+        </footer>
+      </main>
+    </div>
+  );
 }
-createRoot(document.getElementById('root')!).render(<App/>)
+createRoot(document.getElementById("root")!).render(<App />);

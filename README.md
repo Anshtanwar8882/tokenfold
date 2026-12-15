@@ -1,6 +1,7 @@
 # Tokenfold
-A local prototype for engineers estimating text API spend. The first version compares standard and batch pricing on Gemini 2.5 Flash-Lite and optionally models Meterline's fictional discount.
+Estimate a monthly text API bill across six providers. Add workloads for different tasks and compare batching, repeated prefixes and an optional fictional Meterline discount. Task and quality settings are saved for future recommendations.
 
-Use Node 26. Run `npm ci`, then `npm run dev`. Run `npm test` and `npm run build` to verify the engine and compile the app. No API credentials required at this stage.
+## Run locally
+Use Node 26. Run `npm ci`, then `npm run dev`. Run `npm test` and `npm run build` before committing. No keys needed for this prototype.
 
-See [the plan](PLAN.md) for remaining scope and [the interview guide](INTERVIEWS.md) for customer discovery.
+See [pricing assumptions](PRICING_SOURCES.md), [development history](DEVLOG.md), [remaining work](PLAN.md) and [interview guide](INTERVIEWS.md).

@@ -1,0 +1,35 @@
+*{box-sizing:border-box}
+body{background:#f6f7f2;color:#172f2a;font:16px Arial,sans-serif}
+main{max-width:1080px;margin:auto;padding:0 5% 32px}
+header,.row,strong,a,button,.check,span span{display:flex;align-items:center;gap:8px}
+header,.row{justify-content:space-between}
+header{height:80px;border-bottom:1px solid #dce1da}
+header strong{font-size:23px;letter-spacing:-1px}
+a,button{font:600 13px Arial;color:#216354;text-decoration:none;background:none;border:none;padding:5px 0;cursor:pointer}
+a:hover,button:hover{text-decoration:underline}
+section{margin:46px 0 30px}
+small{font:600 12px monospace;letter-spacing:1.3px;color:#367863}
+h1{font-size:clamp(34px,5vw,60px);letter-spacing:-.055em;margin:10px 0}
+p,footer{color:#596c65;line-height:1.5;margin:6px 0}
+article,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.panel{background:white;border:1px solid #dde4dc;border-radius:22px;padding:clamp(20px,3vw,36px)}
+h2{font-size:20px;margin:0;letter-spacing:-.6px}
+.model{padding:14px;background:#f1f5f1;border-radius:10px;font-weight:bold;margin-top:22px}
+b{color:#3963d7;margin-right:6px}
+label{display:block;font-size:14px;margin-top:22px;font-weight:500}
+input[type=number]{display:block;margin-top:8px;width:100%;padding:12px;border:1px solid #ccd5cf;border-radius:9px;font-size:17px;color:inherit}
+input{accent-color:#17765b}
+input[type=range]{width:100%;margin:15px 0 0}
+input[type=checkbox]{margin:0;width:18px;height:18px}
+.panel p,footer{font-size:13px}
+.dark{background:#103832;color:#f8fff6;border:none;font-variant-numeric:tabular-nums}
+.dark small,.dark p{color:#c1d9ce}
+.total{font-size:clamp(34px,4.5vw,58px);font-weight:bold;letter-spacing:-.05em;margin:18px 0;overflow-wrap:anywhere}
+em{background:#c5fb91;color:#143c34;font:600 14px Arial;border-radius:40px;padding:7px 12px}
+.bar{height:14px;background:repeating-linear-gradient(115deg,#c5fb91 0 4px,#93cf61 4px 6px);border-radius:8px;overflow:hidden;margin:40px 0 28px}
+.bar div{height:100%;background:#79b8ab}
+.dark .row{margin:19px 0;flex-wrap:wrap}
+.final{border-top:1px solid #41635e;padding-top:20px;font-size:19px}
+.dark p{margin-top:30px}
+footer{text-align:center;margin-top:24px}
+@media(max-width:760px){article{grid-template-columns:1fr}section{margin:28px 0}.pair{gap:10px}}

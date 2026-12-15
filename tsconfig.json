@@ -1,1 +1,13 @@
-{"compilerOptions":{"strict":true,"jsx":"react-jsx","module":"ESNext","target":"ES2022","moduleResolution":"bundler","noEmit":true,"types":["vite/client"]},"include":["src"]}
+{
+  "compilerOptions": {
+    "strict": true,
+    "jsx": "react-jsx",
+    "module": "ESNext",
+    "target": "ES2022",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": ["vite/client"]
+  },
+  "include": ["src"]
+}

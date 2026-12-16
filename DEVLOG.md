@@ -34,3 +34,8 @@ A combined savings figure could hide a costly upgrade. Added three evidence-link
 Local browser check with a $656 baseline and the optional discount enabled. Frontier showed $7,104 monthly, cheapest showed $296.96 and restoring standard showed $629.76. Keeping the original Basic model with discounts would cost $419.84 but miss the estimated Standard grade. These are illustrative estimates, not measured model performance.
 
 Git steps for both changes used git add on related files, git diff --cached --stat and --check, then git commit with separate subject, rationale, implementation and verification paragraphs. Publish with git push origin main and compare git rev-parse HEAD against git ls-remote origin refs/heads/main.
+
+## 16 December • Server-side extraction
+Manual token counts are hard to estimate. The server asks Gemini for structured facts and rejects untrusted output with Zod. Missing values are visibly defaulted during review. API secrets and persistent SQLite counters stay outside the browser bundle. Reserve an allowance before contacting Gemini to prevent concurrent requests from overspending. See PROMPTS.md for assumptions.
+
+Ran npm test with simulated Gemini replies and real loopback HTTP. All 40 tests passed including a restart at the global limit. TypeScript passed. No live key was available.

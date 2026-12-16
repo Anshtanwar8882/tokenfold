@@ -420,3 +420,78 @@ footer a {
     grid-template-columns: 1fr;
   }
 }
+.intake {
+  margin-bottom: 20px;
+}
+.intake textarea {
+  width: 100%;
+  padding: 14px;
+  margin: 16px 0 8px;
+  min-height: 78px;
+  resize: vertical;
+  font: inherit;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.intake .row {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  font-size: 13px;
+  color: var(--muted);
+  gap: 16px;
+}
+.intake button:first-child {
+  margin-right: auto;
+  color: var(--accent);
+}
+.intake .primary {
+  background: var(--ink);
+  color: var(--card);
+  padding: 12px 17px;
+  border-radius: 10px;
+}
+.intake button:disabled {
+  opacity: 0.55;
+  cursor: default;
+  text-decoration: none;
+}
+.intake fieldset {
+  padding: 16px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 18px 0;
+}
+.intake legend {
+  font-weight: bold;
+}
+.intake p {
+  overflow-wrap: anywhere;
+}
+.intake b {
+  font-size: 11px;
+  color: var(--accent);
+  background: var(--tint);
+  padding: 3px;
+}
+.review {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 950px) {
+  .review {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .review {
+    grid-template-columns: 1fr;
+  }
+  .intake .row {
+    gap: 10px;
+  }
+}

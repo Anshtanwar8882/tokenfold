@@ -24,6 +24,7 @@ import { example, estimate } from "./engine";
 import { report, type Scenario as Workload } from "./recommend";
 import { labels } from "./tiers";
 import "./style.css";
+import { IntakePanel } from "./IntakePanel";
 
 const usd = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -177,7 +178,14 @@ function App() {
             off.
           </p>
         </section>
-        <article>
+        <IntakePanel
+          apply={(values, append) => {
+            const next = values.map((v) => ({ ...v, committed: false }));
+            setLines(append ? [...lines, ...next] : next);
+            select(append ? lines.length : 0);
+          }}
+        />
+        <article id="manual">
           <div className="editor panel">
             <div className="row">
               <h2>
@@ -471,7 +479,7 @@ function App() {
               </a>
             ))}
             <p>
-              <Check /> No account required. Inputs stay on this device.
+              <Check /> No account required. Manual inputs stay on this device.
             </p>
           </div>
         </footer>

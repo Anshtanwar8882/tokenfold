@@ -39,3 +39,8 @@ Git steps for both changes used git add on related files, git diff --cached --st
 Manual token counts are hard to estimate. The server asks Gemini for structured facts and rejects untrusted output with Zod. Missing values are visibly defaulted during review. API secrets and persistent SQLite counters stay outside the browser bundle. Reserve an allowance before contacting Gemini to prevent concurrent requests from overspending. See PROMPTS.md for assumptions.
 
 Ran npm test with simulated Gemini replies and real loopback HTTP. All 40 tests passed including a restart at the global limit. TypeScript passed. No live key was available.
+
+## 16 December • Editable review
+Automatic defaults could overwrite the current bill. Keep drafts in separate React state, mark missing fields, validate edits and wait for an explicit add or replace action. On failure retain all calculator values. The sample is local and labeled.
+
+Browser verification on port 4180 showed the disabled-key message and the existing bill. Zero input tokens blocked applying the sample. Editing to 1,500 and applying two lines produced $23.60 current and $17.46 optimized monthly. Checked the production build and reran the full suite before staging the UI and documentation separately from the API.

@@ -44,3 +44,6 @@ Ran npm test with simulated Gemini replies and real loopback HTTP. All 40 tests 
 Automatic defaults could overwrite the current bill. Keep drafts in separate React state, mark missing fields, validate edits and wait for an explicit add or replace action. On failure retain all calculator values. The sample is local and labeled.
 
 Browser verification on port 4180 showed the disabled-key message and the existing bill. Zero input tokens blocked applying the sample. Editing to 1,500 and applying two lines produced $23.60 current and $17.46 optimized monthly. Checked the production build and reran the full suite before staging the UI and documentation separately from the API.
+
+## 16 December • Live Gemini verification
+The initial model rejected new users. Switched intake to Gemini 3.5 Flash-Lite, recalculated the conservative request allowance and retested with fictional workloads. The first two-line response silently assumed overnight jobs were fully batchable. Requiring explicit numeric percentages returned null for both lines on retest, making the default visible in review. Verified 40 tests and the running HTTP endpoint. No key included.

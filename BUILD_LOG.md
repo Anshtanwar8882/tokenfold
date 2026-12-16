@@ -11,5 +11,5 @@
 **Hours worked:** Pending candidate entry.
 **Shipped today:** Gemini intake API, editable review with inferred fields, sample flow, fallback messaging, persistent rate and budget counters, 15 new tests.
 **Learned:** Separating draft values from the active calculator prevents guesses from silently changing the estimate.
-**Stuck on:** No dedicated Gemini key configured. Live extraction and prompt accuracy still need verification.
-**Tomorrow:** Check live extraction if configured, then build report storage and private contact capture.
+**Stuck on:** The original model returned 404. Switched to Gemini 3.5 Flash-Lite and verified single and multi-workload extraction.
+**Tomorrow:** Build report storage and private contact capture.

@@ -13,3 +13,11 @@
 **Learned:** Separating draft values from the active calculator prevents guesses from silently changing the estimate.
 **Stuck on:** The original model returned 404. Switched to Gemini 3.5 Flash-Lite and verified single and multi-workload extraction.
 **Tomorrow:** Build report storage and private contact capture.
+
+## Day 3 — 2026-12-17
+
+**Hours worked:** Pending candidate entry.
+**Shipped today:** Per-option monthly comparisons and expandable cost breakdowns, a worked example and four regression tests.
+**Learned:** A switch can remove cache credits while unlocking batch savings. Each destination needs its own calculation.
+**Stuck on:** Actual cache hit rates depend on traffic patterns. The calculator uses a documented scenario.
+**Tomorrow:** Verify intake limits and fallback behavior, then begin private report storage.

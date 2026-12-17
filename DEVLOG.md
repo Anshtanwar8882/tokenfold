@@ -47,3 +47,9 @@ Browser verification on port 4180 showed the disabled-key message and the existi
 
 ## 16 December • Live Gemini verification
 The initial model rejected new users. Switched intake to Gemini 3.5 Flash-Lite, recalculated the conservative request allowance and retested with fictional workloads. The first two-line response silently assumed overnight jobs were fully batchable. Requiring explicit numeric percentages returned null for both lines on retest, making the default visible in review. Verified 40 tests and the running HTTP endpoint. No key included.
+
+## 17 December • Auditable comparisons
+
+The three ranked cards already showed net costs. Added a comparison against current list spend and a disclosure for list price, batch, cache and commitment savings. Kept split routing separate because it prices two destinations. Documented the assumptions and a hand-calculated example in README.
+
+Verified distinct sorted options across tasks and grades, the 20-request example, an odd split and a switch between models with different batch rules. All 44 tests passed. TypeScript and Vite production build passed with two lucide-react directive warnings.

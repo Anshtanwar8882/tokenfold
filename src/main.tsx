@@ -418,6 +418,33 @@ function App() {
                         </small>
                         <h3>{o.model}</h3>
                         <strong>{money(o.cost.monthly)} / mo</strong>
+                        <small>
+                          {money(o.cost.monthly) === money(base.current)
+                            ? "Same as current bill"
+                            : money(
+                                Math.abs(
+                                  Math.round(base.current * 100) -
+                                    Math.round(o.cost.monthly * 100),
+                                ) / 100,
+                              ) +
+                              (o.cost.monthly < base.current
+                                ? " less"
+                                : " more") +
+                              " per month vs. current bill"}
+                        </small>
+                        <details>
+                          <summary>Monthly calculation</summary>
+                          <dl>
+                            <dt>Model list cost</dt>
+                            <dd>{money(o.cost.current)}</dd>
+                            <dt>Batch savings</dt>
+                            <dd>{money(o.cost.batching)}</dd>
+                            <dt>Cache savings</dt>
+                            <dd>{money(o.cost.caching)}</dd>
+                            <dt>Commitment savings</dt>
+                            <dd>{money(o.cost.commitment)}</dd>
+                          </dl>
+                        </details>
                         <p>{o.note}</p>
                         <a href={o.url} target="_blank" rel="noreferrer">
                           Evidence <ArrowUpRight />

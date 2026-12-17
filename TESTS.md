@@ -1,6 +1,6 @@
 # Automated tests
 
-Use Node 26 and npm ci. Run all 40 tests with `npm test`. The HTTP tests use loopback and simulated provider responses. No API key or paid calls required.
+Use Node 26 and npm ci. Run all 44 tests with `npm test`. The HTTP tests use loopback and simulated provider responses. No API key or paid calls required.
 
 ## engine.test.mjs
 
@@ -30,6 +30,10 @@ Run `node --test engine.test.mjs`. Each item below is one test.
 - routing can beat replacement
 - mixed totals reconcile across tasks and floors
 - expensive retained traffic favors a full switch
+- three distinct options rank by net cost across all tasks and grades
+- batch excludes half the traffic before cache writes and commitment
+- routing conserves odd request counts and recalculates each discount
+- replacement uses destination batch rules and resets the baseline
 
 ## intake.test.mjs
 

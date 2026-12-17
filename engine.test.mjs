@@ -130,3 +130,76 @@ test("mixed totals reconcile across tasks and floors", () => {
 
 test("expensive retained traffic favors a full switch", () =>
   assert.equal(recommend({ ...premium, easy: 95 }).best.kind, "switch"));
+
+test("three distinct options rank by net cost across all tasks and grades", () => {
+  for (const task of tasks)
+    for (const quality of qualities) {
+      const { options } = recommend({
+        ...premium,
+        task,
+        quality,
+        prefix: 80,
+        committed: true,
+      });
+      assert.equal(new Set(options.map((o) => o.model)).size, 3);
+      const costs = options.map((o) => o.cost.monthly);
+      assert.deepEqual(
+        costs,
+        [...costs].sort((a, b) => a - b),
+      );
+    }
+});
+
+test("batch excludes half the traffic before cache writes and commitment", () => {
+  const bill = estimate({
+    ...premium,
+    input: 10000,
+    output: 0,
+    requests: 20,
+    batch: 50,
+    prefix: 100,
+    committed: true,
+  });
+  // $1.60 list, $0.40 batch credit, nine hits at $0.076 saved less one $0.02 write premium.
+  for (const [key, expected] of Object.entries({
+    current: 1.6,
+    batching: 0.4,
+    caching: 0.664,
+    commitment: 0.1072,
+    monthly: 0.4288,
+  }))
+    assert.ok(Math.abs(bill[key] - expected) < 1e-10, key);
+});
+
+test("routing conserves odd request counts and recalculates each discount", () => {
+  const line = {
+    ...premium,
+    requests: 101,
+    prefix: 75,
+    batch: 33,
+    committed: true,
+  };
+  const { count, route } = recommend(line);
+  assert.equal(count, 40);
+  const retained = estimate({ ...line, requests: 61 });
+  const moved = estimate({ ...line, requests: 40, model: route.model });
+  for (const key of ["monthly", "caching", "batching", "commitment"])
+    assert.ok(Math.abs(route[key] - retained[key] - moved[key]) < 1e-10, key);
+});
+
+test("replacement uses destination batch rules and resets the baseline", () => {
+  const line = {
+    ...premium,
+    model: "V4 Pro · peak",
+    easy: 0,
+    batch: 100,
+    prefix: 100,
+  };
+  const { best, base } = recommend(line);
+  assert.equal(best.kind, "switch");
+  assert.equal(base.batching, 0);
+  assert.ok(base.caching > 0);
+  assert.equal(best.caching, 0);
+  assert.ok(best.batching > 0);
+  assert.equal(best.saved, base.current - best.monthly);
+});

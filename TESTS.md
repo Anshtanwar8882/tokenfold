@@ -1,6 +1,6 @@
 # Automated tests
 
-Use Node 26 and npm ci. Run all 44 tests with `npm test`. The HTTP tests use loopback and simulated provider responses. No API key or paid calls required.
+Use Node 26 and npm ci. Run all 49 tests with `npm test`. The HTTP tests use loopback and simulated provider responses. No API key or paid calls required.
 
 ## engine.test.mjs
 
@@ -54,3 +54,8 @@ Run `node --test intake.test.mjs`. Each item below is one test.
 - Return 502 for invalid output.
 - Return 502 on a simulated upstream timeout.
 - Return 400 for overlong descriptions.
+- Reject truncated provider replies even when the JSON parses.
+- Exhaust the final daily reservation on a failed call and verify no second dispatch.
+- Reopen a private snapshot and check for plaintext model names and access keys.
+- Check access immediately before and at the 30-day expiry boundary.
+- Reject forged totals, unknown fields and invalid or oversized workload lists.

@@ -53,3 +53,11 @@ The initial model rejected new users. Switched intake to Gemini 3.5 Flash-Lite, 
 The three ranked cards already showed net costs. Added a comparison against current list spend and a disclosure for list price, batch, cache and commitment savings. Kept split routing separate because it prices two destinations. Documented the assumptions and a hand-calculated example in README.
 
 Verified distinct sorted options across tasks and grades, the 20-request example, an odd split and a switch between models with different batch rules. All 44 tests passed. TypeScript and Vite production build passed with two lucide-react directive warnings.
+
+## 18 December • Failure handling and private storage
+
+Used simulated HTTP responses to confirm that a truncated reply fails validation and a failed 100th dispatch leaves no further daily reservations. The $5 allowance uses 100 estimated $0.05 reservations per UTC day. This tests the application counter, not provider billing.
+
+Added a server-only SQLite store for up to 50 reviewed workloads per report. The server recalculates the result and encrypts the snapshot with a fresh AES-256-GCM key. The private token is that key. Only its digest indexes the record. Keep tokens out of URLs, logs and public cards. Access expires after 30 days and the next save or valid-format read purges expired rows. No HTTP report endpoints yet.
+
+Fixed Windows test cleanup by closing SQLite first. All 49 tests and the production build passed. No live provider calls today.

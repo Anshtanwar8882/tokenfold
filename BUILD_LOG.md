@@ -21,3 +21,11 @@
 **Learned:** A switch can remove cache credits while unlocking batch savings. Each destination needs its own calculation.
 **Stuck on:** Actual cache hit rates depend on traffic patterns. The calculator uses a documented scenario.
 **Tomorrow:** Verify intake limits and fallback behavior, then begin private report storage.
+
+## Day 4 — 2026-12-18
+
+**Hours worked:** Pending candidate entry.
+**Shipped today:** Private report storage module and five tests covering intake failures, budget enforcement and snapshot persistence.
+**Learned:** A syntactically valid response can still be truncated. Check the provider finish reason before accepting fields.
+**Stuck on:** The storage module still needs the save and retrieval interface.
+**Tomorrow:** Connect reports to the app, separate private and public views and build sharing and savings-based actions.

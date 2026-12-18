@@ -68,3 +68,7 @@ Run `node --test share.test.mjs` with the in-memory store and simulated email de
 - Verify disabled email skips dispatch and duplicate workloads get different public links.
 - Simulate a delivery failure and verify an upgrade shows extra cost on the working report link.
 - Reject cross-site posts, oversized payloads, invalid fields and excess submissions. Verify the next minute resets the limit.
+
+## Continuous integration
+
+The [workflow](.github/workflows/ci.yml) checks pushes and pull requests to main on Ubuntu with Node 26. Reproduce from a clean checkout with `npm ci`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. Lint treats warnings as failures. Tests use temporary databases and simulated provider responses.

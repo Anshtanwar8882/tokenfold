@@ -34,3 +34,19 @@ Save the private recovery key separately. Use **Restore a private report** to pr
 - Set `PUBLIC_ORIGIN` to the external HTTPS origin, `REPORT_FROM` to a verified sender and `RESEND_API_KEY` to a server-side key. Restart after changes. Without these settings, users can copy the URL locally. A loopback URL only works on the host computer.
 - Resend receives the recipient and public link only when configured. An accepted request does not guarantee inbox delivery. Failure leaves the saved URL available. Avoid logging request bodies or private responses.
 - Report creation and recovery share five submissions per socket IP per minute. Requests above 32 KiB are rejected. Use trusted ingress limits behind proxies. Expired public links and keys stop working after 30 days. Expired contact and public rows are purged on the next successful creation, encrypted snapshots on subsequent store access. Schedule separate retention cleanup on idle deployments.
+
+## Decisions
+
+1. Keep manual entry usable without credentials. The extra review step makes inferred numbers visible before they affect a bill.
+2. Use task-specific quality grades. Maintaining a grade matrix takes work, but it makes a low-cost tagging model easier to distinguish from a suitable coding model.
+3. Price each routing destination separately. This takes more calculations and prevents sharing cache hits between models.
+4. Run one Node service with persistent SQLite. This keeps operations simple at the cost of requiring a durable disk and a single writer deployment.
+5. Publish a limited snapshot and issue a separate recovery key. Users must keep the key themselves, but the public page never needs to read the private inputs.
+
+## Deploy a single instance
+
+Use a Node 26 web service with a persistent volume mounted at /data. Build with `npm ci && npm run build` and start with `npm start`. Set `HOST=0.0.0.0`, accept the host's injected `PORT`, set `LEDGER_PATH=/data/usage.sqlite` and `REPORT_PATH=/data/reports.sqlite`, and configure the HTTPS origin and optional server secrets described above. Keep the volume out of the static directory. Before public access, configure ingress limits and check the public page, card and recovery behavior using synthetic data in a fresh browser session.
+
+## Engineering and product notes
+
+Read the [architecture](ARCHITECTURE.md), [distribution plan](GTM.md), [unit economics](UNIT_ECONOMICS.md), [landing page copy](LANDING_COPY.md) and [measurement plan](METRICS.md).

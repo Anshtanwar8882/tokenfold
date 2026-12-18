@@ -29,5 +29,6 @@
 **Learned:** A syntactically valid response can still be truncated. Check the provider finish reason before accepting fields.
 **Stuck on:** The storage module still needs the save and retrieval interface.
 **Additional work today:** Connected private restore, public reports, PNG social cards, email delivery integration, lead capture and savings-based actions ahead of schedule. All 53 tests passed.
+**Release preparation:** Added CI, architecture, deployment steps and four product documents. The first GitHub Actions run passed.
 **Outstanding:** No verified interview notes or configured sender. Email delivery was simulated.
-**Tomorrow:** Recheck sharing under deployment settings, review privacy and abuse controls, and prepare CI and release checks.
+**Tomorrow:** Recheck sharing under deployment settings, review privacy and abuse controls, and verify CI and release checks.

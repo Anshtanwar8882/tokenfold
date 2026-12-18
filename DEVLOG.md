@@ -67,3 +67,9 @@ Fixed Windows test cleanup by closing SQLite first. All 49 tests and the product
 Connected the report store to the calculator. Separate contact records from the public projection. The public page reads only the projection, while a private key restores the workload inputs after confirmation. Added email status, copyable fallback URL, a dynamic PNG and social metadata. Below $50 monthly savings the form offers a waitlist. Above $1,000 it links to commitment settings.
 
 Ran 53 tests and a production build. Chrome at 375 px created a report, recovered inputs, opened the public page without horizontal overflow and loaded a 1200 px wide card. A repeat browser test caught an empty entry file after an encoding failure. Restored the file, applied the UI change in UTF-8, rebuilt and repeated the successful check. Email tests used a simulated provider. No interviews, public deployment or live email delivery were claimed.
+
+## 18 December • Automated checks and launch planning
+
+Added Oxlint and a separate type check. Resolved an unused schema binding while retaining the omission of JSON Schema metadata in provider requests. Lint, type checking, 53 tests and the production build passed locally. The [first Ubuntu run](https://github.com/Anshtanwar8882/tokenfold/actions/runs/50259960637) passed on commit 59d5f18.
+
+Documented the architecture, single-instance deployment, acquisition experiments, hypothetical contract economics, landing copy and measurement plan. The forecasts are planning assumptions. Customer conversations and measured conversion data remain outstanding.

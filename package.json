@@ -6,7 +6,9 @@
     "test": "node --test engine.test.mjs intake.test.mjs share.test.mjs",
     "dev": "vite",
     "build": "tsc && vite build",
-    "start": "node --env-file-if-exists=.env server/start.ts"
+    "start": "node --env-file-if-exists=.env server/start.ts",
+    "lint": "oxlint --deny-warnings src server engine.test.mjs intake.test.mjs share.test.mjs vite.config.ts",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [],
   "author": "",
@@ -25,6 +27,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "oxlint": "^1.98.0",
     "prettier": "^3.10.3"
   }
 }

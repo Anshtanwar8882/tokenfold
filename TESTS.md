@@ -1,6 +1,6 @@
 # Automated tests
 
-Use Node 26 and npm ci. Run all 49 tests with `npm test`. The HTTP tests use loopback and simulated provider responses. No API key or paid calls required.
+Use Node 26 and npm ci. Run all 53 tests with `npm test`. The HTTP tests use loopback and simulated provider responses. No API key or paid calls required.
 
 ## engine.test.mjs
 
@@ -59,3 +59,12 @@ Run `node --test intake.test.mjs`. Each item below is one test.
 - Reopen a private snapshot and check for plaintext model names and access keys.
 - Check access immediately before and at the 30-day expiry boundary.
 - Reject forged totals, unknown fields and invalid or oversized workload lists.
+
+## share.test.mjs
+
+Run `node --test share.test.mjs` with the in-memory store and simulated email delivery.
+
+- Verify the public page and email omit private fields, check PNG dimensions, restore by private key and test expiration.
+- Verify disabled email skips dispatch and duplicate workloads get different public links.
+- Simulate a delivery failure and verify an upgrade shows extra cost on the working report link.
+- Reject cross-site posts, oversized payloads, invalid fields and excess submissions. Verify the next minute resets the limit.

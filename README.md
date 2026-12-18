@@ -21,3 +21,16 @@ Split routing is evaluated separately. For eligible grades, the easy share round
 For models that support batching, deferred traffic gets a 50% discount and earns no cache credit. For remaining whole requests, the estimate assumes one cold prefix write per group of up to ten requests and hits thereafter. It subtracts write premiums and ignores negative cache savings. The optional 20% commitment scenario applies last. Actual cache eligibility, hit rates and contract terms can differ.
 
 For example, 20 Astra requests with 10,000 input tokens each and no output cost $1.60 at the catalog rate. Batching half saves $0.40. With a fully repeated prefix, nine hits less one write premium save $0.664. Applying the commitment to the remaining $0.536 gives $0.4288, displayed as $0.43.
+
+## Save and share
+
+Choose **Create shareable report** to publish a 30-day snapshot. The server validates up to 50 workloads and recomputes prices. The public URL and social preview show modeled costs. Anyone with the URL can see model names, request counts, routing and savings. No contact fields, raw intake text or recovery keys appear on that page. Social platforms may cache previews after expiration.
+
+Save the private recovery key separately. Use **Restore a private report** to preview the workload count and confirm replacement. Restored inputs use current rates. The original public estimate stays fixed. Keep the key out of messages and logs.
+
+### Hosting and email
+
+- Set `REPORT_PATH` to a persistent, access-restricted SQLite file outside the web root. Use one server. Private inputs are encrypted with the recovery key. The separate leads table stores email, optional company, role, spend band and alert preference in plaintext. Protect the database and backups with disk encryption and restricted permissions. The alert checkbox registers interest only.
+- Set `PUBLIC_ORIGIN` to the external HTTPS origin, `REPORT_FROM` to a verified sender and `RESEND_API_KEY` to a server-side key. Restart after changes. Without these settings, users can copy the URL locally. A loopback URL only works on the host computer.
+- Resend receives the recipient and public link only when configured. An accepted request does not guarantee inbox delivery. Failure leaves the saved URL available. Avoid logging request bodies or private responses.
+- Report creation and recovery share five submissions per socket IP per minute. Requests above 32 KiB are rejected. Use trusted ingress limits behind proxies. Expired public links and keys stop working after 30 days. Expired contact and public rows are purged on the next successful creation, encrypted snapshots on subsequent store access. Schedule separate retention cleanup on idle deployments.

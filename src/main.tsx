@@ -1,3 +1,4 @@
+import { SharePanel } from "./SharePanel";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -366,6 +367,14 @@ function App() {
                     ? "Little room to save here. Check the effort before changing your setup."
                     : "Validate quality and cache hits on a sample before migrating."}
               </p>
+              <a className="report-jump" href="#reports">
+                {s.saved > 1000
+                  ? "Explore Meterline’s 20% commitment"
+                  : s.saved < 50
+                    ? "Join the price-drop waitlist"
+                    : "Share your estimate"}{" "}
+                →
+              </a>
             </div>
           </div>
         </article>
@@ -475,6 +484,14 @@ function App() {
             },
           )}
         </div>
+        <SharePanel
+          lines={lines}
+          saved={s.saved}
+          restore={(values) => {
+            setLines(values);
+            select(0);
+          }}
+        />
         <footer>
           <div id="method">
             <h2>How it works</h2>
@@ -506,7 +523,8 @@ function App() {
               </a>
             ))}
             <p>
-              <Check /> No account required. Manual inputs stay on this device.
+              <Check /> No account required. Manual inputs stay local until you
+              create a report.
             </p>
           </div>
         </footer>

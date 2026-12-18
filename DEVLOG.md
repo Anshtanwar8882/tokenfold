@@ -61,3 +61,9 @@ Used simulated HTTP responses to confirm that a truncated reply fails validation
 Added a server-only SQLite store for up to 50 reviewed workloads per report. The server recalculates the result and encrypts the snapshot with a fresh AES-256-GCM key. The private token is that key. Only its digest indexes the record. Keep tokens out of URLs, logs and public cards. Access expires after 30 days and the next save or valid-format read purges expired rows. No HTTP report endpoints yet.
 
 Fixed Windows test cleanup by closing SQLite first. All 49 tests and the production build passed. No live provider calls today.
+
+## 18 December • Report sharing brought forward
+
+Connected the report store to the calculator. Separate contact records from the public projection. The public page reads only the projection, while a private key restores the workload inputs after confirmation. Added email status, copyable fallback URL, a dynamic PNG and social metadata. Below $50 monthly savings the form offers a waitlist. Above $1,000 it links to commitment settings.
+
+Ran 53 tests and a production build. Chrome at 375 px created a report, recovered inputs, opened the public page without horizontal overflow and loaded a 1200 px wide card. A repeat browser test caught an empty entry file after an encoding failure. Restored the file, applied the UI change in UTF-8, rebuilt and repeated the successful check. Email tests used a simulated provider. No interviews, public deployment or live email delivery were claimed.

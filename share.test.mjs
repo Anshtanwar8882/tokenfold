@@ -1,0 +1,138 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { once } from "node:events";
+import sharp from "sharp";
+import { sharing } from "./server/share.ts";
+import { example } from "./src/engine.ts";
+
+const lead = {
+  lines: [example],
+  email: "test@example.org",
+  company: "PrivateCompany",
+  role: "PrivateRole",
+  band: "Under $500",
+  alerts: true,
+};
+async function setup(t, send, configured = true) {
+  let now = 0;
+  const handler = sharing(
+    ":memory:",
+    {
+      origin: "https://example.org",
+      key: configured ? "test" : "",
+      from: "test@example.org",
+    },
+    send,
+    () => now,
+  );
+  const server = createServer(handler);
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => {
+    server.close();
+    handler.close();
+  });
+  const root = "http://127.0.0.1:" + server.address().port;
+  return {
+    get: (path) => fetch(root + path),
+    advance: (ms) => (now += ms),
+    post: (value, path = "", headers = {}) =>
+      fetch(root + "/api/reports" + path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...headers },
+        body: JSON.stringify(value),
+      }),
+  };
+}
+test("public page, email and PNG exclude private fields and expire", async (t) => {
+  let mail;
+  const { get, post, advance } = await setup(t, async (_, request) => {
+    mail = JSON.parse(request.body);
+    return Response.json({ id: "example" });
+  });
+  const result = await (await post(lead)).json();
+  assert.equal(result.delivery, "accepted");
+  assert.deepEqual(mail.to, [lead.email]);
+  assert.ok(mail.text.includes(result.url));
+  const path = new URL(result.url).pathname;
+  const html = await (await get(path)).text();
+  for (const value of [
+    lead.company,
+    lead.role,
+    lead.band,
+    result.token,
+    lead.email,
+  ])
+    assert.ok(!html.includes(value) && !mail.text.includes(value));
+  for (const value of [
+    example.model,
+    "2,000,000",
+    "og:image",
+    "twitter:card",
+    result.url + ".png",
+  ])
+    assert.ok(html.includes(value));
+  const image = Buffer.from(await (await get(path + ".png")).arrayBuffer());
+  const meta = await sharp(image).metadata();
+  assert.deepEqual([meta.format, meta.width, meta.height], ["png", 1200, 630]);
+  assert.equal((await post(path, "/private")).status, 404);
+  assert.deepEqual(
+    (await (await post(result.token, "/private")).json()).lines,
+    lead.lines,
+  );
+  advance(30 * 86400000);
+  for (const route of [path, path + ".png"])
+    assert.equal((await get(route)).status, 404);
+  assert.equal((await post(result.token, "/private")).status, 404);
+});
+test("disabled email never dispatches and identical inputs get unique URLs", async (t) => {
+  let calls = 0;
+  const { post } = await setup(
+    t,
+    async () => {
+      calls++;
+    },
+    false,
+  );
+  const a = await (await post(lead)).json(),
+    b = await (await post(lead)).json();
+  assert.equal(a.delivery, "disabled");
+  assert.notEqual(a.url, b.url);
+  assert.equal(calls, 0);
+});
+test("email failure retains public link and negative savings show added cost", async (t) => {
+  const { post, get } = await setup(
+    t,
+    async () => new Response(null, { status: 503 }),
+  );
+  const result = await (
+    await post({
+      ...lead,
+      lines: [{ ...example, quality: "Must stay frontier" }],
+    })
+  ).json();
+  assert.equal(result.delivery, "failed");
+  assert.match(
+    await (await get(new URL(result.url).pathname)).text(),
+    /more per month/,
+  );
+});
+test("report limits reject cross-site, oversized, forged and excessive submissions", async (t) => {
+  const { post, advance } = await setup(t, undefined, false);
+  assert.equal(
+    (await post(lead, "", { "sec-fetch-site": "cross-site" })).status,
+    403,
+  );
+  for (const patch of [
+    { email: "bad" },
+    { company: "x".repeat(101) },
+    { saved: 123 },
+    { lines: [{ ...example, model: "<script>" }] },
+  ])
+    assert.equal((await post({ ...lead, ...patch })).status, 400);
+  assert.equal((await post("x".repeat(33000))).status, 413);
+  assert.equal((await post(lead)).status, 429);
+  advance(60000);
+  assert.equal((await post(lead)).status, 201);
+});

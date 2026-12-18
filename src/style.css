@@ -513,3 +513,52 @@ footer a {
   margin: 0;
   font-variant-numeric: tabular-nums;
 }
+
+.share {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: clamp(18px, 4vw, 42px);
+  margin: 32px 0;
+  overflow-wrap: anywhere;
+}
+.share .fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.share label {
+  min-width: 0;
+}
+.share .publish {
+  background: var(--ink);
+  color: var(--card);
+  padding: 14px 20px;
+  border-radius: 12px;
+}
+.share summary {
+  cursor: pointer;
+  font-weight: bold;
+  margin: 18px 0;
+}
+.share .receipt {
+  margin-top: 20px;
+  padding: 18px;
+  border-radius: 12px;
+  background: var(--tint);
+}
+.share .receipt a {
+  display: block;
+  text-decoration: underline;
+}
+.share input[type="checkbox"] {
+  width: auto;
+}
+.report-jump {
+  background: var(--tint);
+  color: var(--accent);
+  padding: 14px;
+  border-radius: 12px;
+  margin-top: 16px;
+}

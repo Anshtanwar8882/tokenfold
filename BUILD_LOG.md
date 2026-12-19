@@ -33,7 +33,7 @@
 ## Day 5 — 2026-12-19
 
 **Hours worked:** Untracked. No reliable duration recorded.
-**Shipped today:** GitHub Pages calculator preview, print layout, full-server Dockerfile, six screenshots, a narrated walkthrough and a retrospective.
+**Shipped today:** GitHub Pages calculator preview, print layout, full-server Dockerfile, six screenshots, a narrated walkthrough, a retrospective and a 30-currency selector.
 **Learned:** The local audit traced a browser error to a missing favicon. Adding an inline icon cleared the error. A fresh mobile session retained the edited 80,000-request example after a reload.
 **Stuck on:** The public preview has no server. A persistent host, configured sender and three real customer interviews remain open.
 **Tomorrow:** Recheck the published build and links, address any available hosting or interview evidence and record actual sixth-day work.

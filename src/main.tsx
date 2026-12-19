@@ -1,3 +1,10 @@
+import {
+  currencies,
+  display,
+  isCurrency,
+  quote,
+  type Currency,
+} from "./currency";
 import { SharePanel } from "./SharePanel";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -27,11 +34,15 @@ import { labels } from "./tiers";
 import "./style.css";
 import { IntakePanel } from "./IntakePanel";
 
-const usd = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
-const money = (n: number) => usd.format(n);
+const preference = "tokenfold:currency";
+const names = new Intl.DisplayNames(["en"], { type: "currency" });
+function initialCurrency(): Currency {
+  try {
+    const value = localStorage.getItem(preference);
+    if (isCurrency(value)) return value;
+  } catch {}
+  return "USD";
+}
 const demo = {
   ...example,
   model: "Claude Sonnet 5.5",
@@ -61,6 +72,13 @@ function restore(): Workload[] {
   return [demo];
 }
 function App() {
+  const [currency, setCurrency] = useState<Currency>(initialCurrency);
+  const { money, price, difference, note } = display(quote(currency));
+  useEffect(() => {
+    try {
+      localStorage.setItem(preference, currency);
+    } catch {}
+  }, [currency]);
   const [lines, setLines] = useState(restore);
   const [index, select] = useState(0);
   const [dark, toggle] = useState(false);
@@ -160,6 +178,21 @@ function App() {
           <nav>
             <a href="#method">How it works</a>
             <a href="#rates">Pricing sources</a>
+            <select
+              className="currency"
+              aria-label="Display currency"
+              title={"Display currency · " + names.of(currency)}
+              value={currency}
+              onChange={(e) => {
+                if (isCurrency(e.target.value)) setCurrency(e.target.value);
+              }}
+            >
+              {currencies.map((c) => (
+                <option key={c} value={c}>
+                  {c === currency ? c : c + " · " + names.of(c)}
+                </option>
+              ))}
+            </select>
             <button
               title="Toggle theme"
               aria-label="Toggle theme"
@@ -303,6 +336,7 @@ function App() {
                 </small>
                 <ChartNoAxesCombined />
               </div>
+              <div className="fx-note">{note}</div>
               <div className="total">{money(Math.abs(s.annual))}</div>
               <em>
                 {s.saved < 0 ? "↑" : "↓"} {Math.abs(pct(s.saved)).toFixed(1)}%{" "}
@@ -434,12 +468,7 @@ function App() {
                         <small>
                           {money(o.cost.monthly) === money(base.current)
                             ? "Same as current bill"
-                            : money(
-                                Math.abs(
-                                  Math.round(base.current * 100) -
-                                    Math.round(o.cost.monthly * 100),
-                                ) / 100,
-                              ) +
+                            : difference(base.current, o.cost.monthly) +
                               (o.cost.monthly < base.current
                                 ? " less"
                                 : " more") +
@@ -513,8 +542,10 @@ function App() {
         ) : (
           <SharePanel
             lines={lines}
+            currency={currency}
             saved={s.saved}
-            restore={(values) => {
+            restore={(values, code) => {
+              setCurrency(code);
               setLines(values);
               select(0);
             }}
@@ -540,10 +571,19 @@ function App() {
           </div>
           <div id="rates">
             <h2>Pricing sources</h2>
-            <p>USD per million text tokens · 15 Dec 2026</p>
+            <p>{currency} per million text tokens · 15 Dec 2026</p>
             <p>
-              {m.name} · ${m.input} in / ${m.output} out
+              {m.name} · {price(m.input)} in / {price(m.output)} out
             </p>
+            {currency !== "USD" && (
+              <a
+                href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"
+                target="_blank"
+                rel="noreferrer"
+              >
+                {note} · Reference rate <ArrowUpRight />
+              </a>
+            )}
             {providers.map((p) => (
               <a key={p} href={sources[p]} target="_blank" rel="noreferrer">
                 {p}

@@ -586,3 +586,38 @@ footer a {
     print-color-adjust: exact;
   }
 }
+nav select.currency {
+  width: 94px;
+  margin: 0;
+  padding: 9px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+  background-color: var(--card);
+  cursor: pointer;
+}
+.fx-note {
+  margin-top: 10px;
+  color: #c3e7dc;
+  font-size: 13px;
+}
+.summary,
+.summary .row,
+.compare strong,
+.plan {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 670px) {
+  nav a {
+    display: none;
+  }
+  nav {
+    gap: 10px;
+  }
+  .compare {
+    grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  }
+  .total {
+    font-size: clamp(25px, 7vw, 36px);
+  }
+}

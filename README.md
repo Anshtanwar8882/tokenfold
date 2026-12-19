@@ -2,6 +2,12 @@
 
 Tokenfold helps engineering teams estimate text API bills across six providers. Compare three models for each task, simulate split routing and see the effects of batching and prompt caching. Review [quality grades](MODEL_TIERS.md) and [price assumptions](PRICING_SOURCES.md) before switching.
 
+## Choose a currency
+
+Use the currency selector beside the theme button. USD is the default. The calculator remembers your choice locally and supports 30 currencies, including INR with Indian digit grouping. The estimate uses the [ECB reference rates](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) from 18 December 2026. This fixed snapshot works offline. Actual bank and provider rates may differ.
+
+The engine compares USD costs before converting values for display. The conversion multiplies the USD amount by the target units per euro divided by USD per euro. Changing currency leaves rankings and savings percentages unchanged. Public reports preserve the original quote. Restoring inputs uses the current bundled rates for the saved currency.
+
 ## Try Tokenfold
 
 [Open the live calculator preview](https://anshtanwar8882.github.io/tokenfold/) · [Watch the narrated server walkthrough](https://anshtanwar8882.github.io/tokenfold/demo.mp4) · [Download MP4](media/demo.mp4)

@@ -81,3 +81,7 @@ Published a browser-only build on GitHub Pages. It uses a separate storage key, 
 An initial mobile audit on loopback scored 97 / 100 / 96 and recorded a missing favicon. Added an inline icon. Repeated local and deployed checks are in TESTS.md. Created a Chrome regression check for sample review, persistence and report recovery, including an independent public view. Ran it alongside the 53 existing tests.
 
 Captured six local browser views using synthetic data. The 42-second demo uses English VoiceStudio narration and caption timing from the audio segments. It shows the complete server flow with email disabled. No interview evidence or verified time records were available.
+
+## 19 December • Currency selection
+
+Added a display preference on the calculator and preview. Used a dated ECB snapshot so the browser and server can reproduce conversions without sending usage data to an exchange-rate service. Saved public projections include the rate and date. Older snapshots default to USD. Verified 55 tests and mobile recovery across currency changes.

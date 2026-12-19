@@ -1,6 +1,6 @@
 # Automated tests
 
-Use Node 26 and npm ci. Run all 53 tests with `npm test`. The HTTP tests use loopback and simulated provider responses. No API key or paid calls required.
+Use Node 26 and npm ci. Run all 55 tests with `npm test`. The HTTP tests use loopback and simulated provider responses. No API key or paid calls required.
 
 ## engine.test.mjs
 
@@ -87,3 +87,7 @@ Lighthouse 13.9.1 in fresh local Chrome sessions, default mobile settings. One r
 | Full Node app on loopback | 100 | 100 | 100 |
 
 The public check used a new browser context, loaded the page with HTTP 200, applied the sample and confirmed the change to 80,000 requests survived a reload. The deployed preview has no backend. The loopback scores do not measure hosted server performance.
+
+## Display currency
+
+Two additional tests in share.test.mjs cover cross rates, Indian grouping, zero-decimal yen, invalid codes, forged rates and public and private report currency. Run with `node --test share.test.mjs`. The Chrome check also changes currencies, reloads, restores the saved preference and compares the guest page amount.

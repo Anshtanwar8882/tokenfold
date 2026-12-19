@@ -136,3 +136,28 @@ test("report limits reject cross-site, oversized, forged and excessive submissio
   advance(60000);
   assert.equal((await post(lead)).status, 201);
 });
+
+import { currencies, display, quote } from "./src/currency.ts";
+test("display quotes preserve the USD baseline and account for local precision", () => {
+  assert.equal(display().money(7.34), "$7.34");
+  assert.equal(display(quote("INR")).money(10704), "₹9,88,130.00");
+  assert.equal(display(quote("JPY")).money(1.0704), "¥173");
+  assert.equal(display(quote("EUR")).money(1.0704), "€1.00");
+  for (const code of currencies)
+    assert.ok(quote(code).rate > 0 && Number.isFinite(quote(code).rate));
+});
+test("reports reject custom rates and preserve the selected currency", async (t) => {
+  const { post, get } = await setup(t, undefined, false);
+  for (const patch of [{ currency: "XYZ" }, { currency: "INR", rate: 1000 }]) {
+    assert.equal((await post({ ...lead, ...patch })).status, 400);
+  }
+  const saved = await (await post({ ...lead, currency: "INR" })).json();
+  const path = new URL(saved.url).pathname;
+  const html = await (await get(path)).text();
+  assert.ok(html.includes(display(quote("INR")).money(640)));
+  assert.ok(html.includes(quote("INR").date));
+  assert.equal((await get(path + ".png")).status, 200);
+  const snapshot = await (await post(saved.token, "/private")).json();
+  assert.equal(snapshot.currency, "INR");
+  assert.equal(snapshot.result.current, 640);
+});

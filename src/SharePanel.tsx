@@ -1,3 +1,4 @@
+import { quote, display, isCurrency, type Currency } from "./currency";
 import { useState } from "react";
 import type { Scenario } from "./recommend";
 
@@ -13,13 +14,17 @@ async function post(path: string, data: unknown) {
 }
 export function SharePanel({
   lines,
+  currency,
   saved,
   restore,
 }: {
+  currency: Currency;
   lines: Scenario[];
   saved: number;
-  restore: (lines: Scenario[]) => void;
+  restore: (lines: Scenario[], code: Currency) => void;
 }) {
+  const { money } = display(quote(currency));
+  const [draftCurrency, setDraftCurrency] = useState<Currency>("USD");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [result, setResult] = useState<{
@@ -39,7 +44,7 @@ export function SharePanel({
           : low
             ? saved <= 0
               ? "No savings at this quality level"
-              : "Less than $50 in monthly savings"
+              : "Less than " + money(50) + " in monthly savings"
             : "Test the changes with your team"}
       </h2>
       <p>
@@ -61,6 +66,7 @@ export function SharePanel({
             setResult(
               await post("", {
                 lines,
+                currency,
                 ...Object.fromEntries(fields),
                 alerts: fields.has("alerts"),
               }),
@@ -95,9 +101,11 @@ export function SharePanel({
             Monthly spend (optional)
             <select name="band">
               <option value="">Choose a range</option>
-              <option>Under $500</option>
-              <option>$500–$5,000</option>
-              <option>Over $5,000</option>
+              <option value="Under $500">Under {money(500)}</option>
+              <option value="$500–$5,000">
+                {money(500)}–{money(5000)}
+              </option>
+              <option value="Over $5,000">Over {money(5000)}</option>
             </select>
           </label>
         </div>
@@ -162,6 +170,9 @@ export function SharePanel({
             setDraft(null);
             try {
               const snapshot = await post("/private", key);
+              setDraftCurrency(
+                isCurrency(snapshot.currency) ? snapshot.currency : "USD",
+              );
               setDraft(snapshot.lines);
             } catch (err) {
               setNotice((err as Error).message);
@@ -186,7 +197,7 @@ export function SharePanel({
         {draft && (
           <button
             onClick={() => {
-              restore(draft);
+              restore(draft, draftCurrency);
               setDraft(null);
               setNotice("Workloads restored using current rates.");
               location.hash = "manual";

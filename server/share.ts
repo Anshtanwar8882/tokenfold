@@ -6,7 +6,9 @@ import { z } from "zod";
 import { privateReports } from "./reports.ts";
 import type { Scenario, report } from "../src/recommend.ts";
 
+import { quote, display, currencies, type Currency } from "../src/currency.ts";
 const form = z.strictObject({
+  currency: z.enum(currencies).default("USD"),
   lines: z.array(z.unknown()).min(1).max(50),
   email: z.email().max(254),
   company: z.string().trim().max(100),
@@ -14,8 +16,13 @@ const form = z.strictObject({
   band: z.enum(["", "Under $500", "$500–$5,000", "Over $5,000"]),
   alerts: z.boolean(),
 });
-function project(lines: Scenario[], result: ReturnType<typeof report>) {
+function project(
+  lines: Scenario[],
+  result: ReturnType<typeof report>,
+  currency: Currency,
+) {
   return {
+    fx: quote(currency),
     current: result.current,
     monthly: result.monthly,
     saved: result.saved,
@@ -29,9 +36,9 @@ function project(lines: Scenario[], result: ReturnType<typeof report>) {
   };
 }
 type Summary = ReturnType<typeof project>;
-const money = (n: number) =>
-  n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+
 function headline(s: Summary) {
+  const { money } = display(s.fx);
   return s.saved <= 0
     ? s.saved < 0
       ? money(-s.saved) + " more per month"
@@ -39,6 +46,7 @@ function headline(s: Summary) {
     : money(s.saved) + " estimated monthly savings";
 }
 async function card(s: Summary) {
+  const { money } = display(s.fx);
   const title = headline(s);
   return sharp(
     Buffer.from(`<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
@@ -52,13 +60,14 @@ async function card(s: Summary) {
     .toBuffer();
 }
 function page(s: Summary, url: string) {
+  const { money, note } = display(s.fx);
   const title = headline(s);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <title>${title} | Tokenfold</title><meta name="robots" content="noindex">
  <meta property="og:title" content="${title} | Tokenfold"><meta property="og:type" content="website"><meta property="og:url" content="${url}"><meta property="og:image" content="${url}.png">
  <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}"><meta name="twitter:image" content="${url}.png">
  <style>body{background:#f5f7f3;color:#102f2a;font:17px/1.5 Arial;margin:6vh auto;padding:0 6%;max-width:800px;overflow-wrap:anywhere}h1{font-size:clamp(32px,6vw,62px);line-height:1.08;letter-spacing:-.04em}article{padding:20px;border:1px solid #dce4de;background:white;border-radius:16px;margin:14px 0}a{display:inline-block;background:#102f2a;color:white;border-radius:12px;padding:14px 20px;margin-top:12px}strong{color:#08775c}</style></head>
- <body><main><strong>Tokenfold · Shared estimate</strong><h1>${title}</h1><p>Current ${money(s.current)} → Estimated ${money(s.monthly)} per month</p>
+ <body><main><strong>Tokenfold · Shared estimate</strong><p>${note}</p><h1>${title}</h1><p>Current ${money(s.current)} → Estimated ${money(s.monthly)} per month</p>
  ${s.rows.map((r) => `<article><b>${r.model}</b> · ${r.requests.toLocaleString("en-US")} requests/month<br>${r.routed ? "Route " + r.routed.toLocaleString("en-US") + " requests to " + r.target + " and keep the rest" : r.model === r.target ? "Keep current model" : "Switch to " + r.target}<br><strong>${money(Math.abs(r.saved))} ${r.saved < 0 ? "extra cost" : "saved"} per month</strong></article>`).join("")}
  <p>Based on modeled text usage and discounts. Check quality on your own examples before switching.</p><a href="/">Compare your AI costs →</a></main></body></html>`;
 }
@@ -150,10 +159,10 @@ export function sharing(
       } catch {
         return reply(400, { error: "Check email and report fields." });
       }
-      const { lines, ...contact } = data;
+      const { lines, currency, ...contact } = data;
       let saved;
       try {
-        saved = store.save(lines);
+        saved = store.save(lines, currency);
       } catch (e) {
         if (
           e instanceof Error &&
@@ -168,7 +177,7 @@ export function sharing(
         throw e;
       }
       const snapshot = store.read(saved.token);
-      const summary = project(snapshot.lines, snapshot.result);
+      const summary = project(snapshot.lines, snapshot.result, currency);
       const id = randomBytes(16).toString("hex");
       db.exec("BEGIN IMMEDIATE");
       try {

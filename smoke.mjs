@@ -32,7 +32,12 @@ try {
   const requests = page.locator(".trio input").first();
   await requests.fill("80000");
   assert.match(await page.locator(".final").innerText(), /\$7\.34/);
+  const picker = page.getByRole("combobox", { name: "Display currency" });
+  await picker.selectOption("INR");
+  const localTotal = await page.locator(".final strong").innerText();
+  assert.match(localTotal, /₹/);
   await page.reload();
+  assert.equal(await picker.inputValue(), "INR");
   assert.equal(await requests.inputValue(), "80000");
   await page.fill("input[name=email]", "smoke@example.org");
   await page.click(".publish");
@@ -43,18 +48,20 @@ try {
     await page.evaluate(() => document.documentElement.scrollWidth),
     viewport.width,
   );
+  await picker.selectOption("JPY");
   await requests.fill("90000");
   await page.getByText("Restore a private report").click();
   await page.fill("input[name=key]", key);
   await page.getByText("Check key").click();
   await page.getByText(/Replace current inputs/).click();
   assert.equal(await requests.inputValue(), "80000");
+  assert.equal(await picker.inputValue(), "INR");
   const guest = await browser.newPage({ viewport });
   const response = await guest.goto(publicUrl);
   assert.equal(response.status(), 200);
   const html = await guest.content();
   assert.ok(!html.includes(key) && !html.includes("smoke@example.org"));
-  assert.match(await guest.title(), /\$7\.34/);
+  assert.ok((await guest.title()).includes(localTotal));
   assert.equal(
     await guest.evaluate(() => document.documentElement.scrollWidth),
     viewport.width,

@@ -1,3 +1,4 @@
+import type { Currency } from "../src/currency.ts";
 import { DatabaseSync } from "node:sqlite";
 import {
   createCipheriv,
@@ -37,7 +38,7 @@ export function privateReports(path: string, clock = Date.now) {
     "SELECT payload FROM private_reports WHERE id=? AND expires>?",
   );
   return {
-    save(raw: unknown) {
+    save(raw: unknown, currency: Currency = "USD") {
       const lines = input.parse(raw);
       const result = report(lines);
       const created = clock();
@@ -45,7 +46,13 @@ export function privateReports(path: string, clock = Date.now) {
       const key = randomBytes(32);
       const nonce = randomBytes(12);
       const cipher = createCipheriv("aes-256-gcm", key, nonce);
-      const snapshot = JSON.stringify({ created, expires, lines, result });
+      const snapshot = JSON.stringify({
+        created,
+        expires,
+        lines,
+        result,
+        currency,
+      });
       const payload = Buffer.concat([
         nonce,
         cipher.update(snapshot),

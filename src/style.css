@@ -562,3 +562,27 @@ footer a {
   border-radius: 12px;
   margin-top: 16px;
 }
+
+@media print {
+  .site {
+    background: white;
+    color: black;
+  }
+  header nav,
+  .intake,
+  .share,
+  .report-jump,
+  footer,
+  .tabs,
+  #manual > :first-child {
+    display: none;
+  }
+  .summary,
+  .plans {
+    display: block;
+  }
+  .panel {
+    break-inside: avoid;
+    print-color-adjust: exact;
+  }
+}

@@ -31,6 +31,7 @@ export function IntakePanel({
 }: {
   apply: (lines: Line[], append: boolean) => void;
 }) {
+  const preview = import.meta.env.MODE === "preview";
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -84,27 +85,31 @@ export function IntakePanel({
   return (
     <div className="panel intake">
       <h2>
-        <Sparkles /> Describe your workload
+        <Sparkles />{" "}
+        {preview ? "Try a two-workload example" : "Describe your workload"}
       </h2>
       <p>
-        Optional · Only the description goes to Google Gemini when you choose
-        Extract. Leave out secrets and customer data.
+        {preview
+          ? "This preview runs in your browser. Review sample inputs or edit the calculator below. AI extraction and hosted reports are available in the server edition."
+          : "Optional · Only the description goes to Google Gemini when you choose Extract. Leave out secrets and customer data."}
       </p>
       {!rows.length ? (
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            extract();
+            if (!preview) extract();
           }}
         >
-          <textarea
-            aria-label="Workload description"
-            placeholder={exampleText}
-            disabled={busy}
-            value={text}
-            maxLength={limit}
-            onChange={(e) => setText(e.target.value)}
-          />
+          {!preview && (
+            <textarea
+              aria-label="Workload description"
+              placeholder={exampleText}
+              disabled={busy}
+              value={text}
+              maxLength={limit}
+              onChange={(e) => setText(e.target.value)}
+            />
+          )}
           <div className="row">
             <button
               type="button"
@@ -117,15 +122,19 @@ export function IntakePanel({
             >
               Try a sample review
             </button>
-            <span>
-              {text.length} / {limit}
-            </span>
-            <button
-              className="primary"
-              disabled={busy || text.trim().length < 5}
-            >
-              {busy ? "Extracting…" : "Extract with AI"}
-            </button>
+            {!preview && (
+              <>
+                <span>
+                  {text.length} / {limit}
+                </span>
+                <button
+                  className="primary"
+                  disabled={busy || text.trim().length < 5}
+                >
+                  {busy ? "Extracting…" : "Extract with AI"}
+                </button>
+              </>
+            )}
           </div>
           {message && (
             <p role="alert">

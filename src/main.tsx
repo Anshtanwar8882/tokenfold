@@ -41,7 +41,8 @@ const demo = {
   prefix: 60,
   batch: 30,
 };
-const key = "tokenfold:v2";
+const preview = import.meta.env.MODE === "preview";
+const key = preview ? "tokenfold:preview:v2" : "tokenfold:v2";
 function restore(): Workload[] {
   try {
     const data = JSON.parse(localStorage.getItem(key) || "null");
@@ -49,6 +50,7 @@ function restore(): Workload[] {
       report(data);
       return data;
     }
+    if (preview) return [demo];
     const old = JSON.parse(localStorage.getItem("tokenfold:v1") || "null");
     if (old) {
       const migrated = { ...example, ...old };
@@ -368,11 +370,13 @@ function App() {
                     : "Validate quality and cache hits on a sample before migrating."}
               </p>
               <a className="report-jump" href="#reports">
-                {s.saved > 1000
-                  ? "Explore Meterline’s 20% commitment"
-                  : s.saved < 50
-                    ? "Join the price-drop waitlist"
-                    : "Share your estimate"}{" "}
+                {preview
+                  ? "Save this estimate"
+                  : s.saved > 1000
+                    ? "Explore Meterline’s 20% commitment"
+                    : s.saved < 50
+                      ? "Join the price-drop waitlist"
+                      : "Share your estimate"}{" "}
                 →
               </a>
             </div>
@@ -484,14 +488,38 @@ function App() {
             },
           )}
         </div>
-        <SharePanel
-          lines={lines}
-          saved={s.saved}
-          restore={(values) => {
-            setLines(values);
-            select(0);
-          }}
-        />
+        {preview ? (
+          <section id="reports" className="share">
+            <small>CALCULATOR PREVIEW</small>
+            <h2>
+              {s.saved > 1000
+                ? "Review your Meterline commitment"
+                : s.saved < 50
+                  ? "Check migration costs before switching"
+                  : "Compare your results with your team"}
+            </h2>
+            <p>
+              Save a local PDF of this estimate. Review the workload details
+              before sharing. Hosted reports, email and AI extraction require
+              the server edition.
+            </p>
+            <button className="publish" onClick={() => window.print()}>
+              Print or save PDF
+            </button>
+            <a href="https://github.com/Anshtanwar8882/tokenfold">
+              Open the full project on GitHub →
+            </a>
+          </section>
+        ) : (
+          <SharePanel
+            lines={lines}
+            saved={s.saved}
+            restore={(values) => {
+              setLines(values);
+              select(0);
+            }}
+          />
+        )}
         <footer>
           <div id="method">
             <h2>How it works</h2>

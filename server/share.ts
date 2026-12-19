@@ -73,7 +73,13 @@ function page(s: Summary, url: string) {
 }
 export function sharing(
   path: string,
-  config: { origin: string; key?: string; from?: string },
+  config: {
+    origin: string;
+    key?: string;
+    from?: string;
+    brevoKey?: string;
+    brevoFrom?: string;
+  },
   send = fetch,
   clock = Date.now,
 ) {
@@ -200,26 +206,42 @@ export function sharing(
       }
       const url = origin + "/r/" + id;
       let delivery = "disabled";
-      if (config.key && config.from && origin.startsWith("https://")) {
+      const brevo = !!config.brevoKey;
+      const key = brevo ? config.brevoKey : config.key;
+      const from = brevo ? config.brevoFrom : config.from;
+      if (key && from && origin.startsWith("https://")) {
         delivery = "failed";
         try {
-          const response = await send("https://api.resend.com/emails", {
-            method: "POST",
-            headers: {
-              Authorization: "Bearer " + config.key,
-              "Content-Type": "application/json",
+          const subject = "Your Tokenfold report";
+          const text =
+            "Your public estimate is available for 30 days. Anyone with this link can view models, volumes and savings.\n" +
+            url;
+          const response = await send(
+            brevo
+              ? "https://api.brevo.com/v3/smtp/email"
+              : "https://api.resend.com/emails",
+            {
+              method: "POST",
+              headers: {
+                [brevo ? "api-key" : "Authorization"]: brevo
+                  ? key
+                  : "Bearer " + key,
+                "Content-Type": "application/json",
+              },
+              signal: AbortSignal.timeout(8000),
+              redirect: "error",
+              body: JSON.stringify(
+                brevo
+                  ? {
+                      sender: { name: "Tokenfold", email: from },
+                      to: [{ email: contact.email }],
+                      subject,
+                      textContent: text,
+                    }
+                  : { from, to: [contact.email], subject, text },
+              ),
             },
-            signal: AbortSignal.timeout(8000),
-            redirect: "error",
-            body: JSON.stringify({
-              from: config.from,
-              to: [contact.email],
-              subject: "Your Tokenfold report",
-              text:
-                "Your public estimate is available for 30 days. Anyone with this link can view models, volumes and savings.\n" +
-                url,
-            }),
-          });
+          );
           if (response.ok) delivery = "accepted";
         } catch {}
       }

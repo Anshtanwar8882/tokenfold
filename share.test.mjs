@@ -14,7 +14,7 @@ const lead = {
   band: "Under $500",
   alerts: true,
 };
-async function setup(t, send, configured = true) {
+async function setup(t, send, configured = true, options = {}) {
   let now = 0;
   const handler = sharing(
     ":memory:",
@@ -22,6 +22,7 @@ async function setup(t, send, configured = true) {
       origin: "https://example.org",
       key: configured ? "test" : "",
       from: "test@example.org",
+      ...options,
     },
     send,
     () => now,
@@ -160,4 +161,45 @@ test("reports reject custom rates and preserve the selected currency", async (t)
   const snapshot = await (await post(saved.token, "/private")).json();
   assert.equal(snapshot.currency, "INR");
   assert.equal(snapshot.result.current, 640);
+});
+
+test("Brevo uses its own credentials and sends only the public report", async (t) => {
+  let sent;
+  const { post } = await setup(
+    t,
+    async (url, request) => {
+      sent = { url, ...request };
+      return Response.json({ messageId: "ok" }, { status: 201 });
+    },
+    true,
+    { brevoKey: "fake", brevoFrom: "sender@example.org" },
+  );
+  const result = await (await post(lead)).json();
+  assert.equal(result.delivery, "accepted");
+  assert.equal(sent.url, "https://api.brevo.com/v3/smtp/email");
+  assert.equal(sent.headers["api-key"], "fake");
+  assert.ok(!sent.headers.Authorization);
+  const mail = JSON.parse(sent.body);
+  assert.deepEqual(mail.sender, {
+    name: "Tokenfold",
+    email: "sender@example.org",
+  });
+  assert.deepEqual(mail.to, [{ email: lead.email }]);
+  assert.ok(mail.textContent.includes(result.url));
+  for (const v of [result.token, lead.company, lead.role, lead.email])
+    assert.ok(!mail.textContent.includes(v));
+});
+test("Brevo rejection never triggers duplicate delivery through Resend", async (t) => {
+  let calls = 0;
+  const { post } = await setup(
+    t,
+    async () => {
+      calls++;
+      return new Response(null, { status: 403 });
+    },
+    true,
+    { brevoKey: "fake", brevoFrom: "sender@example.org" },
+  );
+  assert.equal((await (await post(lead)).json()).delivery, "failed");
+  assert.equal(calls, 1);
 });

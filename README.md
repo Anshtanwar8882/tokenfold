@@ -61,8 +61,8 @@ Save the private recovery key separately. Use **Restore a private report** to pr
 ### Hosting and email
 
 - Set `REPORT_PATH` to a persistent, access-restricted SQLite file outside the web root. Use one server. Private inputs are encrypted with the recovery key. The separate leads table stores email, optional company, role, spend band and alert preference in plaintext. Protect the database and backups with disk encryption and restricted permissions. The alert checkbox registers interest only.
-- Set `PUBLIC_ORIGIN` to the external HTTPS origin, `REPORT_FROM` to a verified sender and `RESEND_API_KEY` to a server-side key. Restart after changes. Without these settings, users can copy the URL locally. A loopback URL only works on the host computer.
-- Resend receives the recipient and public link only when configured. An accepted request does not guarantee inbox delivery. Failure leaves the saved URL available. Avoid logging request bodies or private responses.
+- Set `PUBLIC_ORIGIN` to the external HTTPS origin. For Brevo, set `BREVO_FROM` to a verified sender email and `BREVO_API_KEY` to a server-side key. For Resend, leave `BREVO_API_KEY` empty and set `REPORT_FROM` and `RESEND_API_KEY`. Restart after changes. Without these settings, users can copy the URL locally. A loopback URL only works on the host computer.
+- The selected provider receives the recipient and public link only when configured. An accepted request does not guarantee inbox delivery. Failure leaves the saved URL available. Avoid logging request bodies or private responses.
 - Report creation and recovery share five submissions per socket IP per minute. Requests above 32 KiB are rejected. Use trusted ingress limits behind proxies. Expired public links and keys stop working after 30 days. Expired contact and public rows are purged on the next successful creation, encrypted snapshots on subsequent store access. Schedule separate retention cleanup on idle deployments.
 
 ## Decisions

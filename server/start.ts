@@ -25,6 +25,8 @@ const reports = sharing(
         ? "https://" + domain
         : publicOrigin || "http://127.0.0.1:" + port,
     key: process.env.RESEND_API_KEY,
+    brevoKey: process.env.BREVO_API_KEY,
+    brevoFrom: process.env.BREVO_FROM,
     from: process.env.REPORT_FROM,
   },
 );

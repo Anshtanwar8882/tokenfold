@@ -7,9 +7,10 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "start": "node --env-file-if-exists=.env server/start.ts",
-    "lint": "oxlint --deny-warnings src server engine.test.mjs intake.test.mjs share.test.mjs vite.config.ts",
+    "lint": "oxlint --deny-warnings src server engine.test.mjs intake.test.mjs share.test.mjs smoke.mjs vite.config.ts",
     "typecheck": "tsc --noEmit",
-    "build:preview": "tsc && vite build --mode preview --base=/tokenfold/"
+    "build:preview": "tsc && vite build --mode preview --base=/tokenfold/",
+    "smoke": "node smoke.mjs"
   },
   "keywords": [],
   "author": "",
@@ -29,6 +30,7 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "oxlint": "^1.98.0",
+    "playwright-core": "^1.66.1",
     "prettier": "^3.10.3"
   }
 }

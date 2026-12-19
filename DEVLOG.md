@@ -73,3 +73,11 @@ Ran 53 tests and a production build. Chrome at 375 px created a report, recovere
 Added Oxlint and a separate type check. Resolved an unused schema binding while retaining the omission of JSON Schema metadata in provider requests. Lint, type checking, 53 tests and the production build passed locally. The [first Ubuntu run](https://github.com/Anshtanwar8882/tokenfold/actions/runs/50259960637) passed on commit 59d5f18.
 
 Documented the architecture, single-instance deployment, acquisition experiments, hypothetical contract economics, landing copy and measurement plan. The forecasts are planning assumptions. Customer conversations and measured conversion data remain outstanding.
+
+## 19 December • Public preview and release checks
+
+Published a browser-only build on GitHub Pages. It uses a separate storage key, omits network intake and contact collection, and offers print to PDF. The server edition remains the reference implementation for hosted reports. Added a Dockerfile with a restricted build context for that edition. The first deployment and CI passed on a563b0d, the fifth distinct commit date.
+
+An initial mobile audit on loopback scored 97 / 100 / 96 and recorded a missing favicon. Added an inline icon. Repeated local and deployed checks are in TESTS.md. Created a Chrome regression check for sample review, persistence and report recovery, including an independent public view. Ran it alongside the 53 existing tests.
+
+Captured six local browser views using synthetic data. The 42-second demo uses English VoiceStudio narration and caption timing from the audio segments. It shows the complete server flow with email disabled. No interview evidence or verified time records were available.

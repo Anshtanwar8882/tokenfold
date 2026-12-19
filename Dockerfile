@@ -4,7 +4,7 @@ COPY package*.json ./
 RUN npm ci
 COPY src ./src
 COPY server ./server
-COPY *.test.mjs index.html tsconfig.json vite.config.ts ./
+COPY *.test.mjs smoke.mjs index.html tsconfig.json vite.config.ts ./
 RUN npm run lint && npm run build && npm prune --omit=dev
 
 FROM node:26-bookworm-slim

@@ -1,6 +1,28 @@
 # Tokenfold
 
-Estimate text API bills across six providers. Compare three models for each task, simulate split routing and see the effects of batching and prompt caching. Review [quality grades](MODEL_TIERS.md) and [price assumptions](PRICING_SOURCES.md) before switching.
+Tokenfold helps engineering teams estimate text API bills across six providers. Compare three models for each task, simulate split routing and see the effects of batching and prompt caching. Review [quality grades](MODEL_TIERS.md) and [price assumptions](PRICING_SOURCES.md) before switching.
+
+## Try Tokenfold
+
+[Open the live calculator preview](https://anshtanwar8882.github.io/tokenfold/) · [Watch the narrated server walkthrough](https://anshtanwar8882.github.io/tokenfold/demo.mp4) · [Download MP4](media/demo.mp4)
+
+The public preview supports sample review, manual editing, routing comparisons and printing. The full Node app adds Gemini extraction, hosted reports, recovery and optional email. The walkthrough uses the local sample and synthetic contact details. No email was sent.
+
+### Review the inputs
+
+![Two workloads with inferred fields marked for review](media/review.png)
+
+### Inspect the monthly bill
+
+![Two workloads with estimated monthly savings of $7.34](media/estimate.png)
+
+### Compare alternatives
+
+![Ranked models and an expanded monthly calculation](media/models.png)
+
+### Share a limited report in the server edition
+
+![Public result with costs and volumes](media/public-report.png)
 
 ## Run locally
 
@@ -50,3 +72,11 @@ Use a Node 26 web service with a persistent volume mounted at /data. Build with 
 ## Engineering and product notes
 
 Read the [architecture](ARCHITECTURE.md), [distribution plan](GTM.md), [unit economics](UNIT_ECONOMICS.md), [landing page copy](LANDING_COPY.md) and [measurement plan](METRICS.md).
+
+## Container option
+
+Build with `docker build -t tokenfold .` and run with `docker run --rm -p 127.0.0.1:4180:4180 -v tokenfold-data:/data -e PUBLIC_ORIGIN=http://127.0.0.1:4180 tokenfold`. Set provider secrets at runtime only. The image runs as the node user and needs write access to /data. For a remote host use the actual HTTPS origin. The container recipe has not been run on the development machine.
+
+## Release notes
+
+See the [retrospective](RETRO.md), [build log](BUILD_LOG.md) and [customer research status](CUSTOMER_CONVERSATIONS.md). The research requirement is still open.

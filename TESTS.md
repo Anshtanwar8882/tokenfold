@@ -72,3 +72,18 @@ Run `node --test share.test.mjs` with the in-memory store and simulated email de
 ## Continuous integration
 
 The [workflow](.github/workflows/ci.yml) checks pushes and pull requests to main on Ubuntu with Node 26. Reproduce from a clean checkout with `npm ci`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. Lint treats warnings as failures. Tests use temporary databases and simulated provider responses.
+
+## Mobile browser regression
+
+Run `npm run build` then `npm run smoke` with Chrome installed. This additional check in smoke.mjs launches the server with in-memory databases and no provider keys. It applies the two-line sample, changes the first volume to 80,000, verifies $7.34 monthly savings after editing, checks persistence, restores a private snapshot and opens a separate guest session. It checks the public HTML for leaks and both pages for horizontal overflow at 375 pixels. CI also builds the container image.
+
+## Mobile Lighthouse observations, 19 December 2026
+
+Lighthouse 13.9.1 in fresh local Chrome sessions, default mobile settings. One run per URL after adding the favicon. Scores can vary by device and network.
+
+| Target | Performance | Accessibility | Best Practices |
+| --- | ---: | ---: | ---: |
+| [Public calculator preview](https://anshtanwar8882.github.io/tokenfold/) | 100 | 100 | 100 |
+| Full Node app on loopback | 100 | 100 | 100 |
+
+The public check used a new browser context, loaded the page with HTTP 200, applied the sample and confirmed the change to 80,000 requests survived a reload. The deployed preview has no backend. The loopback scores do not measure hosted server performance.

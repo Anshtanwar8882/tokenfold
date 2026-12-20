@@ -14,6 +14,8 @@ const server = spawn(process.execPath, ["server/start.ts"], {
     LEDGER_PATH: ":memory:",
     GEMINI_API_KEY: "",
     RESEND_API_KEY: "",
+    BREVO_API_KEY: "",
+    TOKENFOLD_DATA_DIR: "nonexistent-smoke-data-directory",
   },
   stdio: ["ignore", "pipe", "inherit"],
 });
@@ -26,7 +28,23 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.setDefaultTimeout(10000);
-  await page.goto(origin);
+  const home = await page.goto(origin);
+  assert.equal(home.headers()["cache-control"], "no-cache");
+  const script = await page
+    .locator('script[type="module"][src]')
+    .first()
+    .getAttribute("src");
+  const asset = new URL(script, origin);
+  const compressed = await fetch(asset, {
+    headers: { "Accept-Encoding": "gzip" },
+  });
+  const plain = await fetch(asset, {
+    headers: { "Accept-Encoding": "gzip;q=0, identity" },
+  });
+  assert.equal(compressed.headers.get("content-encoding"), "gzip");
+  assert.match(compressed.headers.get("cache-control"), /immutable/);
+  assert.equal(plain.headers.get("content-encoding"), null);
+  assert.equal(await compressed.text(), await plain.text());
   await page.getByText("Try a sample review").click();
   await page.getByText("Replace all & calculate").click();
   const requests = page.locator(".trio input").first();
